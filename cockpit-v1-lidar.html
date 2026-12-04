@@ -1,0 +1,1554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Project X Founder Cockpit V1: Spatial LiDAR HUD displaying live Company Zero telemetry, 3D revenue loop radar, 17 AI departments, and one-way door controls." />
+  <title>Project X Cockpit · V1 Spatial LiDAR HUD</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600;700&family=Geologica:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* Hallmark · Vantage Spatial LiDAR HUD */
+    :root {
+      --bg: oklch(16% 0.014 248);
+      --well: oklch(12.5% 0.012 248);
+      --surface: oklch(20% 0.015 248);
+      --elevated: oklch(24% 0.017 248);
+      --line: oklch(30% 0.018 248);
+      --line-strong: oklch(42% 0.025 248);
+
+      --ink: oklch(94% 0.008 248);
+      --ink-2: oklch(78% 0.012 248);
+      --ink-3: oklch(60% 0.014 248);
+
+      --lime: oklch(86% 0.21 130);
+      --lime-dim: oklch(32% 0.08 130);
+      --lime-ink: oklch(14% 0.04 130);
+      --amber: oklch(80% 0.16 78);
+      --amber-dim: oklch(32% 0.06 78);
+      --crimson: oklch(76% 0.17 24);
+      --crimson-dim: oklch(22% 0.06 24);
+      --cyan: oklch(78% 0.12 212);
+      --cyan-dim: oklch(30% 0.05 212);
+
+      --font-sans: 'Geologica', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+      --space-1: 2px;
+      --space-2: 4px;
+      --space-3: 8px;
+      --space-4: 12px;
+      --space-5: 16px;
+      --space-6: 20px;
+
+      --rad-xs: 2px;
+      --rad-sm: 4px;
+      --dur-fast: 120ms;
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      line-height: 1.4;
+      overflow-x: clip;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--lime);
+      outline-offset: 2px;
+    }
+
+    button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Shell layout: strict single-screen cockpit at laptop desktop width */
+    .hud-shell {
+      display: grid;
+      grid-template-rows: 48px minmax(0, 1fr) 34px;
+      height: 100vh;
+      max-height: 100dvh;
+      background-color: var(--bg);
+    }
+
+    /* Top Command Rail */
+    .hud-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-4);
+      padding: 0 var(--space-5);
+      background-color: var(--well);
+      border-bottom: 1px solid var(--line);
+      min-width: 0;
+    }
+
+    .brand-cluster {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      flex-shrink: 0;
+    }
+
+    .brand-mark {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-2);
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 13px;
+      color: var(--lime);
+      letter-spacing: 0.01em;
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: var(--lime);
+      flex-shrink: 0;
+    }
+
+    .biz-select {
+      appearance: none;
+      background-color: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--line-strong);
+      border-radius: var(--rad-xs);
+      padding: var(--space-2) var(--space-4);
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .morpheus-badge {
+      font-family: var(--font-sans);
+      font-variant-numeric: tabular-nums;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--lime);
+      background-color: var(--lime-dim);
+      border: 1px solid var(--lime);
+      padding: var(--space-1) var(--space-3);
+      border-radius: var(--rad-xs);
+      white-space: nowrap;
+    }
+
+    /* Center CLI Command Prompt */
+    .cmd-form {
+      flex: 1 1 200px;
+      max-width: 400px;
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      background-color: var(--surface);
+      border: 1px solid var(--line-strong);
+      border-radius: var(--rad-xs);
+      padding: var(--space-1) var(--space-3);
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    .cmd-prefix {
+      color: var(--lime);
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+
+    .cmd-input {
+      flex: 1 1 0;
+      width: 0;
+      min-width: 0;
+      background: transparent;
+      border: 0;
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      padding: var(--space-1) 0;
+    }
+
+    .cmd-input:focus {
+      outline: none;
+    }
+
+    .cmd-hint {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-3);
+      flex-shrink: 0;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      flex-shrink: 0;
+    }
+
+    .ver-strip {
+      display: flex;
+      align-items: center;
+      gap: var(--space-1);
+      background-color: var(--surface);
+      border: 1px solid var(--line);
+      padding: var(--space-1);
+      border-radius: var(--rad-xs);
+    }
+
+    .ver-link {
+      text-decoration: none;
+      color: var(--ink-2);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      padding: var(--space-1) var(--space-3);
+      border-radius: var(--rad-xs);
+      transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+    }
+
+    .ver-link:hover {
+      background-color: var(--elevated);
+      color: var(--ink);
+    }
+
+    .ver-link.active {
+      background-color: var(--lime);
+      color: var(--lime-ink);
+      font-weight: 700;
+    }
+
+    .btn-hud {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-2);
+      white-space: nowrap;
+      background-color: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--line-strong);
+      border-radius: var(--rad-xs);
+      padding: var(--space-2) var(--space-3);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
+    }
+
+    .btn-hud:hover {
+      background-color: var(--elevated);
+      border-color: var(--lime);
+    }
+
+    .btn-hud:active, .stage-node-btn:active, .dept-cell:active {
+      transform: translateY(1px);
+    }
+
+    .btn-hud.primary {
+      background-color: var(--lime);
+      color: var(--lime-ink);
+      border-color: var(--lime);
+      font-weight: 700;
+    }
+
+    .btn-hud.primary:hover {
+      background-color: var(--ink);
+      border-color: var(--ink);
+    }
+
+    .btn-hud.warn {
+      border-color: var(--amber);
+      color: var(--amber);
+    }
+
+    .btn-hud.danger {
+      border-color: var(--crimson);
+      color: var(--crimson);
+    }
+
+    /* Main 3-Wing Tactical Grid */
+    .hud-main {
+      display: grid;
+      grid-template-columns: minmax(300px, 1.05fr) minmax(420px, 1.55fr) minmax(320px, 1.1fr);
+      gap: 1px;
+      background-color: var(--line);
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .wing {
+      background-color: var(--bg);
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      min-height: 0;
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: var(--line-strong) var(--well);
+    }
+
+    .pane {
+      position: relative;
+      padding: var(--space-3) var(--space-4);
+      border-bottom: 1px solid var(--line);
+      min-width: 0;
+    }
+
+    .pane:last-child {
+      border-bottom: 0;
+      flex: 1;
+    }
+
+    .pane-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-3);
+      margin-bottom: var(--space-2);
+    }
+
+    .pane-title {
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+      margin: 0;
+    }
+
+    .pane-meta {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-3);
+    }
+
+    /* Corner Tick Framing (Signature Vantage Element - pure borders, zero gradients) */
+    .tick-box {
+      position: relative;
+      background-color: var(--well);
+      border: 1px solid var(--line);
+      padding: var(--space-4);
+    }
+
+    .tick-tl, .tick-tr, .tick-bl, .tick-br {
+      position: absolute;
+      width: 9px;
+      height: 9px;
+      pointer-events: none;
+    }
+    .tick-tl { top: -1px; left: -1px; border-top: 2px solid var(--lime); border-left: 2px solid var(--lime); }
+    .tick-tr { top: -1px; right: -1px; border-top: 2px solid var(--lime); border-right: 2px solid var(--lime); }
+    .tick-bl { bottom: -1px; left: -1px; border-bottom: 2px solid var(--lime); border-left: 2px solid var(--lime); }
+    .tick-br { bottom: -1px; right: -1px; border-bottom: 2px solid var(--lime); border-right: 2px solid var(--lime); }
+
+    /* 2x2 Hairline Telemetry Grid (no inner boxes) */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      background-color: var(--line);
+      gap: 1px;
+      border: 1px solid var(--line);
+    }
+
+    .kpi-cell {
+      background-color: var(--well);
+      padding: var(--space-3) var(--space-4);
+      min-width: 0;
+    }
+
+    .kpi-label {
+      font-size: 12px;
+      color: var(--ink-3);
+      margin-bottom: var(--space-1);
+    }
+
+    .kpi-val {
+      font-family: var(--font-mono);
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.15;
+    }
+
+    .kpi-val.accent { color: var(--lime); }
+
+    .kpi-sub {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-2);
+      margin-top: var(--space-1);
+    }
+
+    .kpi-sub.good { color: var(--lime); }
+    .kpi-sub.warn { color: var(--amber); }
+
+    /* 6-Rung Compute Ladder */
+    .ladder-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+    }
+
+    .ladder-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1.3fr) 76px 52px;
+      align-items: center;
+      gap: var(--space-3);
+      font-size: 12px;
+    }
+
+    .ladder-name {
+      color: var(--ink-2);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .ladder-track {
+      height: 6px;
+      background-color: var(--well);
+      border: 1px solid var(--line);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .ladder-fill {
+      height: 100%;
+      background-color: var(--cyan);
+      transform-origin: left center;
+      transition: transform var(--dur-fast) var(--ease-out);
+    }
+
+    .ladder-fill.free { background-color: var(--lime); }
+    .ladder-fill.frontier { background-color: var(--crimson); }
+
+    .ladder-cost {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink);
+      text-align: right;
+    }
+
+    /* 17-Department Density Grid */
+    .dept-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-2);
+    }
+
+    .dept-cell {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--space-1);
+      padding: var(--space-2) var(--space-3);
+      background-color: var(--surface);
+      border: 1px solid var(--line);
+      color: var(--ink);
+      cursor: pointer;
+      text-align: left;
+      transition: border-color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
+      min-width: 0;
+    }
+
+    .dept-cell:hover, .dept-cell.selected {
+      border-color: var(--lime);
+      background-color: var(--elevated);
+    }
+
+    .dept-code {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--lime);
+    }
+
+    .dept-cell.ask .dept-code { color: var(--amber); }
+
+    .dept-score {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-2);
+    }
+
+    .dept-inspector {
+      margin-top: var(--space-2);
+      padding: var(--space-2) var(--space-3);
+      background-color: var(--well);
+      border: 1px solid var(--line-strong);
+      font-size: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-2);
+      white-space: nowrap;
+      overflow: hidden;
+    }
+
+    /* Center LiDAR Stage */
+    .center-stage {
+      background-color: var(--well);
+      display: grid;
+      grid-template-rows: auto minmax(280px, 1fr) auto auto;
+      min-width: 0;
+      min-height: 0;
+    }
+
+    .stage-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-3);
+      padding: var(--space-3) var(--space-5);
+      border-bottom: 1px solid var(--line);
+      background-color: var(--bg);
+    }
+
+    .lens-switch {
+      display: inline-flex;
+      border: 1px solid var(--line-strong);
+      background-color: var(--well);
+    }
+
+    .lens-btn {
+      background: transparent;
+      border: 0;
+      color: var(--ink-2);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      padding: var(--space-2) var(--space-3);
+      cursor: pointer;
+      transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+    }
+
+    .lens-btn.active {
+      background-color: var(--lime);
+      color: var(--lime-ink);
+      font-weight: 700;
+    }
+
+    .radar-viewport {
+      position: relative;
+      min-height: 290px;
+      background-color: var(--well);
+      overflow: hidden;
+    }
+
+    #lidarCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+    }
+
+    #lidarCanvas:active {
+      cursor: grabbing;
+    }
+
+    .radar-overlay-tl {
+      position: absolute;
+      top: var(--space-4);
+      left: var(--space-4);
+      pointer-events: none;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-2);
+    }
+
+    .radar-overlay-tr {
+      position: absolute;
+      top: var(--space-4);
+      right: var(--space-4);
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: var(--space-1);
+      pointer-events: none;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--lime);
+    }
+
+    .stage-selector-bar {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 1px;
+      background-color: var(--line);
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .stage-node-btn {
+      background-color: var(--bg);
+      border: 0;
+      color: var(--ink-2);
+      padding: var(--space-3) var(--space-2);
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-1);
+      min-width: 0;
+      white-space: nowrap;
+      transition: background-color var(--dur-fast) var(--ease-out);
+    }
+
+    .stage-node-btn:hover, .stage-node-btn.active {
+      background-color: var(--surface);
+      color: var(--ink);
+    }
+
+    .stage-node-btn.active .node-code {
+      color: var(--lime);
+    }
+
+    .node-code {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-3);
+    }
+
+    .node-label {
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .dispatch-deck {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: var(--space-3);
+      padding: var(--space-3) var(--space-5);
+      background-color: var(--bg);
+    }
+
+    .dispatch-group {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: var(--space-2);
+    }
+
+    /* Right Wing: Decision Queue & Ledger */
+    .queue-item {
+      padding: var(--space-2) 0;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-1);
+    }
+
+    .queue-item:last-child {
+      border-bottom: 0;
+      padding-bottom: 0;
+    }
+
+    .queue-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: var(--space-3);
+    }
+
+    .queue-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .queue-door {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      padding: var(--space-1) var(--space-2);
+      border-radius: var(--rad-xs);
+      flex-shrink: 0;
+      border: 1px solid var(--amber);
+      color: var(--amber);
+      background-color: var(--amber-dim);
+    }
+
+    .queue-door.critical {
+      border-color: var(--crimson);
+      color: var(--crimson);
+      background-color: var(--crimson-dim);
+    }
+
+    .queue-door.safe {
+      border-color: var(--lime);
+      color: var(--lime);
+      background-color: var(--lime-dim);
+    }
+
+    .queue-sub {
+      font-size: 12px;
+      color: var(--ink-2);
+      display: flex;
+      justify-content: space-between;
+      gap: var(--space-2);
+    }
+
+    .queue-actions {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+    }
+
+    .ledger-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-2);
+      padding: var(--space-1) 0;
+      border-bottom: 1px solid var(--line);
+      font-size: 12px;
+    }
+
+    .ledger-row:last-child {
+      border-bottom: 0;
+    }
+
+    .ledger-msg {
+      color: var(--ink-2);
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .ledger-id {
+      font-family: var(--font-mono);
+      color: var(--lime);
+      margin-right: var(--space-2);
+    }
+
+    .schedule-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-2);
+      padding: var(--space-1) 0;
+      font-size: 12px;
+      color: var(--ink-2);
+    }
+
+    .schedule-check {
+      accent-color: var(--lime);
+      cursor: pointer;
+    }
+
+    /* Bottom Telemetry Status Bar */
+    .hud-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-4);
+      padding: 0 var(--space-5);
+      background-color: var(--well);
+      border-top: 1px solid var(--line);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-3);
+      min-width: 0;
+    }
+
+    .footer-left, .footer-right {
+      display: flex;
+      align-items: center;
+      gap: var(--space-4);
+      min-width: 0;
+    }
+
+    .status-ok { color: var(--lime); }
+
+    @media (max-width: 1120px) {
+      .hud-shell {
+        height: auto;
+        max-height: none;
+        grid-template-rows: auto auto auto;
+      }
+      .hud-main {
+        grid-template-columns: 1fr;
+        overflow: visible;
+      }
+      .radar-viewport { min-height: 320px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 1ms !important;
+        transition-duration: 1ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="hud-shell">
+    <!-- TOP HEADER RAIL -->
+    <header class="hud-topbar">
+      <div class="brand-cluster">
+        <div class="brand-mark">
+          <span class="pulse-dot" aria-hidden="true"></span>
+          <span>PROJECT X // LIDAR HUD</span>
+        </div>
+        <select id="bizSelect" class="biz-select" aria-label="Active business">
+          <option value="zero">Company Zero ($48.2k)</option>
+          <option value="apex">Apex Media ($81.4k)</option>
+        </select>
+        <span class="morpheus-badge" id="morpheusBadge">Morpheus 96.8</span>
+      </div>
+
+      <form class="cmd-form" id="cmdForm">
+        <span class="cmd-prefix">&gt;</span>
+        <input id="cmdInput" class="cmd-input" type="text" aria-label="Founder command bar" placeholder="run sales | run stripe | approve 1 | village | undo" />
+        <span class="cmd-hint">Enter</span>
+      </form>
+
+      <div class="top-actions">
+        <button type="button" class="btn-hud" id="audioBriefBtn">Audio Brief</button>
+        <nav class="ver-strip" aria-label="Cockpit variations">
+          <a class="ver-link" href="cockpit_versions.html">Gallery</a>
+          <a class="ver-link active" href="cockpit-v1-lidar.html">V1</a>
+          <a class="ver-link" href="cockpit-v2-orbital.html">V2</a>
+          <a class="ver-link" href="cockpit-v3-daylight.html">V3</a>
+          <a class="ver-link" href="cockpit-v4-lumen.html">V4</a>
+          <a class="ver-link" href="cockpit-v5-terminal.html">V5</a>
+        </nav>
+      </div>
+    </header>
+
+    <!-- 3-WING TACTICAL GRID -->
+    <main class="hud-main">
+      <!-- LEFT WING: TELEMETRY, COMPUTE LADDER, 17 DEPARTMENTS -->
+      <section class="wing" aria-label="Financial and unit telemetry">
+        <div class="pane">
+          <div class="pane-head">
+            <h2 class="pane-title">Business Telemetry</h2>
+            <span class="pane-meta mono" id="pipeMeta">Pipe $124.8k | 32.4% win</span>
+          </div>
+          <div class="kpi-grid">
+            <div class="kpi-cell">
+              <div class="kpi-label">Revenue MTD</div>
+              <div class="kpi-val accent" id="valRev">$48,250</div>
+              <div class="kpi-sub good" id="subRev">+14.2% MoM target</div>
+            </div>
+            <div class="kpi-cell">
+              <div class="kpi-label">Net Profit</div>
+              <div class="kpi-val" id="valProfit">$33,180</div>
+              <div class="kpi-sub" id="subMargin">68.8% net margin</div>
+            </div>
+            <div class="kpi-cell">
+              <div class="kpi-label">Loops Closed</div>
+              <div class="kpi-val" id="valLoops">184</div>
+              <div class="kpi-sub" id="subLoops">74% Auto | $0.038/loop</div>
+            </div>
+            <div class="kpi-cell">
+              <div class="kpi-label">Monthly Churn</div>
+              <div class="kpi-val" id="valChurn">1.8%</div>
+              <div class="kpi-sub good" id="subTeam">Team $13,978 | Cap 0.85%</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="pane">
+          <div class="pane-head">
+            <h2 class="pane-title">6-Rung Compute Ladder</h2>
+            <span class="pane-meta mono" id="computePctMeta">0.85% rev (&lt;20% cap)</span>
+          </div>
+          <div class="ladder-list" id="ladderList"></div>
+        </div>
+
+        <div class="pane">
+          <div class="pane-head">
+            <h2 class="pane-title">17 Departments Matrix</h2>
+            <span class="pane-meta mono">Click node to inspect</span>
+          </div>
+          <div class="dept-grid" id="deptGrid"></div>
+          <div class="dept-inspector" id="deptInspector">
+            <span class="mono" id="deptDetailName">SLS 82%</span>
+            <span class="mono" id="deptDetailMeta">OmniCorp $18k ARR | Ask First</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- CENTER STAGE: LIVE 3D LIDAR TOPOLOGY & MISSION DISPATCH -->
+      <section class="center-stage" aria-label="3D spatial radar and dispatch">
+        <div class="stage-header">
+          <div>
+            <div class="pane-title" id="radarTitle">Autonomous Loop LiDAR Mesh</div>
+            <div class="pane-meta mono" id="radarSubtitle">Drag to orbit topology | Click loop stage below</div>
+          </div>
+          <div class="lens-switch" role="group" aria-label="Radar lens mode">
+            <button type="button" class="lens-btn active" id="lensLoopsBtn" data-lens="loops">Revenue Mesh</button>
+            <button type="button" class="lens-btn" id="lensVillageBtn" data-lens="village">Walk Courtyard 3D</button>
+          </div>
+        </div>
+
+        <div class="radar-viewport">
+          <span class="tick-tl" aria-hidden="true"></span>
+          <span class="tick-tr" aria-hidden="true"></span>
+          <span class="tick-bl" aria-hidden="true"></span>
+          <span class="tick-br" aria-hidden="true"></span>
+          <canvas id="lidarCanvas" aria-hidden="true"></canvas>
+          <div class="radar-overlay-tl" id="radarTelemetryLeft">
+            <div>AZIMUTH 042.8 DEG</div>
+            <div>SWEEP 184 LOOPS ACT</div>
+            <div>VAULT 0 KEYS EXPOSED</div>
+          </div>
+          <div class="radar-overlay-tr" id="radarTelemetryRight">
+            <div>STAGE: SELL (OMNICORP)</div>
+            <div>GATE: ONE-WAY ARMED</div>
+          </div>
+        </div>
+
+        <div class="stage-selector-bar" id="stageBar" role="group" aria-label="Revenue loop and village stages">
+          <button type="button" class="stage-node-btn" data-stage="attract">
+            <span class="node-code">01 Attract</span>
+            <span class="node-label">Growth (94%)</span>
+          </button>
+          <button type="button" class="stage-node-btn active" data-stage="sell">
+            <span class="node-code">02 Sell</span>
+            <span class="node-label">Sales (82%)</span>
+          </button>
+          <button type="button" class="stage-node-btn" data-stage="deliver">
+            <span class="node-code">03 Deliver</span>
+            <span class="node-label">Ops (97%)</span>
+          </button>
+          <button type="button" class="stage-node-btn" data-stage="collect">
+            <span class="node-code">04 Collect</span>
+            <span class="node-label">Stripe (99%)</span>
+          </button>
+          <button type="button" class="stage-node-btn" data-stage="keep">
+            <span class="node-code">05 Keep</span>
+            <span class="node-label">CX (96%)</span>
+          </button>
+          <button type="button" class="stage-node-btn" data-stage="village">
+            <span class="node-code">06 Village</span>
+            <span class="node-label">Goa Grid 3D</span>
+          </button>
+        </div>
+
+        <div class="dispatch-deck">
+          <div class="dispatch-group">
+            <button type="button" class="btn-hud primary" data-dispatch="sales">Run Sales Sprint (+$2.4k)</button>
+            <button type="button" class="btn-hud" data-dispatch="stripe">Reconcile Stripe (+$1.8k)</button>
+            <button type="button" class="btn-hud" data-dispatch="vault">Tax &amp; Vault (+$620)</button>
+          </div>
+          <span class="pane-meta mono" id="dispatchFeedback">Ready for deterministic dispatch</span>
+        </div>
+      </section>
+
+      <!-- RIGHT WING: ONE-WAY DOOR QUEUE, AUTOPILOT LEDGER, SIGNALS & SCHEDULE -->
+      <section class="wing" aria-label="One-way door decisions and live execution log">
+        <div class="pane">
+          <div class="pane-head">
+            <h2 class="pane-title">Needs Your Call</h2>
+            <span class="pane-meta mono" id="queueCountMeta">4 queued</span>
+          </div>
+          <div id="decisionQueue"></div>
+        </div>
+
+        <div class="pane">
+          <div class="pane-head">
+            <h2 class="pane-title">Run &amp; Tell Execution Ledger</h2>
+            <button type="button" class="btn-hud" id="undoLastBtn">Undo Last</button>
+          </div>
+          <div id="ledgerStream"></div>
+        </div>
+
+        <div class="pane">
+          <div class="pane-head">
+            <h2 class="pane-title">Overnight Signals &amp; Today</h2>
+            <span class="pane-meta mono">Edge Goa Sync</span>
+          </div>
+          <div class="schedule-row">
+            <span>OmniCorp Signal: David Mille reopened pricing slide (4x views)</span>
+            <span class="mono status-ok">82% conf</span>
+          </div>
+          <div class="schedule-row">
+            <label><input type="checkbox" class="schedule-check" id="chkWalk" /> 16:30 Enterprise Walkthrough (OmniCorp)</label>
+            <span class="mono">Today</span>
+          </div>
+          <div class="schedule-row">
+            <label><input type="checkbox" class="schedule-check" id="chkCpa" /> 18:00 Weekly CFO Sign-off (Marcus Vance)</label>
+            <span class="mono">Pro Desk</span>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- FOOTER BAR -->
+    <footer class="hud-footer">
+      <div class="footer-left">
+        <span class="status-ok">ONLINE</span>
+        <span id="footerAudit">All 12 loops verified | Compute 0.85% of revenue</span>
+      </div>
+      <div class="footer-right">
+        <span id="villageFoot">Village: DesignCraft Studio (94.2) | Apex Labs $3.5k settled</span>
+        <span id="utcClock">12:00:00 UTC</span>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const cs = getComputedStyle(document.documentElement);
+      const token = (name) => cs.getPropertyValue(name).trim();
+
+      const BIZ = {
+        zero: {
+          name: 'Company Zero',
+          rev: 48250,
+          profit: 33180,
+          churn: 1.8,
+          loops: 184,
+          pipe: '$124.8k | 32.4% win',
+          morpheus: '96.8',
+          computeUsd: 412.40,
+          teamUsd: 13978
+        },
+        apex: {
+          name: 'Apex Media',
+          rev: 81400,
+          profit: 58600,
+          churn: 1.2,
+          loops: 412,
+          pipe: '$212.0k | 38.1% win',
+          morpheus: '97.9',
+          computeUsd: 620.10,
+          teamUsd: 19400
+        }
+      };
+
+      const RUNGS = [
+        { name: 'R1 Delete the step', pct: 0, cost: '$0.00', cls: 'free' },
+        { name: 'R2 Deterministic rules', pct: 45.2, cost: '$0.00', cls: 'free' },
+        { name: 'R3 Case memory lookup', pct: 15.4, cost: '$0.12', cls: '' },
+        { name: 'R4 Small models (Gemma)', pct: 25.1, cost: '$2.80', cls: '' },
+        { name: 'R5 Mid-size open models', pct: 10.1, cost: '$6.10', cls: '' },
+        { name: 'R6 Frontier (hard judgment)', pct: 4.2, cost: '$9.38', cls: 'frontier' }
+      ];
+
+      const DEPTS = [
+        { code: 'SLS', name: 'Sales & BD', score: '82%', note: 'OmniCorp $18k ARR | Ask First', ask: true },
+        { code: 'FIN', name: 'Finance', score: '98%', note: '68.8% net margin verified', ask: false },
+        { code: 'OPS', name: 'Delivery & Ops', score: '97%', note: '97.4% OTIF SLA', ask: false },
+        { code: 'BIL', name: 'Stripe Billing', score: '99%', note: '12d DSO ledger matched', ask: false },
+        { code: 'TAX', name: 'Tax & Vault', score: '96%', note: 'Form 1120 workpaper clean', ask: false },
+        { code: 'LGL', name: 'Legal & MSA', score: '91%', note: 'Clause library v4.2 ready', ask: true },
+        { code: 'CSX', name: 'Customer CX', score: '96%', note: '1.8% churn | 96 health', ask: false },
+        { code: 'MKT', name: 'Marketing', score: '94%', note: '32.4% pipeline win rate', ask: false },
+        { code: 'PRD', name: 'Product & Tech', score: '98%', note: '0 Sev-1 outages MTD', ask: false },
+        { code: 'CNT', name: 'Content Studio', score: '99%', note: 'Passed Brand Check 99%', ask: false },
+        { code: 'PPL', name: 'People & HR', score: '92%', note: '4 FTE + Village pods', ask: false },
+        { code: 'ADM', name: 'Admin & Sec', score: '100%', note: '0 keys exposed to LLM', ask: false },
+        { code: 'STR', name: 'Strategy AI', score: '97%', note: 'MORPHEUS 96.8 calibrated', ask: false },
+        { code: 'RES', name: 'Research', score: '94%', note: 'Pricing elastic curve fresh', ask: false },
+        { code: 'PRX', name: 'PR & Rep', score: '95%', note: '4.9/5 X verified rating', ask: false },
+        { code: 'VLG', name: 'Goa Village', score: '94%', note: '3 matched AP2 offers', ask: true },
+        { code: 'CPA', name: 'Pro Handshake', score: '95%', note: 'Marcus Vance, CPA active', ask: false }
+      ];
+
+      const INIT_QUEUE = [
+        { id: 'd1', title: 'Sign Enterprise MSA v4.2 — OmniCorp Global', amount: '$18,000 ARR', party: 'David Mille (VP Ops)', door: 'One-way door', highRisk: true, revDelta: 1800, profitDelta: 1250 },
+        { id: 'd2', title: 'Authorize H100 Reserve Extension — FastCloud', amount: '$4,200/mo', party: 'Cost Explorer 90d curve OK', door: 'One-way door', highRisk: true, revDelta: 0, profitDelta: -420 },
+        { id: 'd3', title: 'Approve DesignCraft Studio AP2 Contract', amount: '$1,800/mo', party: 'Village 94.2 Score | 99.2% OTIF', door: 'Ask First', highRisk: false, revDelta: 900, profitDelta: 610 },
+        { id: 'd4', title: 'Publish Q4 Pricing Uplift (+10% Tier)', amount: '+6.2% est rev', party: 'MORPHEUS 60d sim verified', door: 'Reversible', highRisk: false, revDelta: 2100, profitDelta: 1750 }
+      ];
+
+      const INIT_LEDGER = [
+        { id: '#89422', msg: 'omnicorp.signal() -> 82% conf', undoable: false },
+        { id: '#89421', msg: 'stripe.wire(#1092) -> +$3,500 settled', undoable: true, rev: 3500, profit: 2400 },
+        { id: '#89420', msg: 'router.cascade() -> Rung 2 ($0.00)', undoable: false },
+        { id: '#89419', msg: 'security.vault() -> 0 keys exposed', undoable: false }
+      ];
+
+      let state = {
+        bizId: 'zero',
+        rev: BIZ.zero.rev,
+        profit: BIZ.zero.profit,
+        churn: BIZ.zero.churn,
+        loops: BIZ.zero.loops,
+        computeUsd: BIZ.zero.computeUsd,
+        queue: INIT_QUEUE.map((x) => Object.assign({}, x, { armed: false })),
+        ledger: INIT_LEDGER.slice(),
+        selectedDeptIdx: 0,
+        activeStage: 'sell',
+        lens: 'loops',
+        nextId: 89423,
+        audioPlaying: false
+      };
+
+      const el = (id) => document.getElementById(id);
+
+      function fmtUsd(n) {
+        return '$' + Math.round(n).toLocaleString('en-US');
+      }
+
+      function renderAll() {
+        const marginPct = ((state.profit / Math.max(1, state.rev)) * 100).toFixed(1);
+        const computePct = ((state.computeUsd / Math.max(1, state.rev)) * 100).toFixed(2);
+        const bizMeta = BIZ[state.bizId];
+
+        el('valRev').textContent = fmtUsd(state.rev);
+        el('valProfit').textContent = fmtUsd(state.profit);
+        el('subMargin').textContent = `${marginPct}% net margin`;
+        el('valLoops').textContent = String(state.loops);
+        el('valChurn').textContent = `${state.churn.toFixed(1)}%`;
+        el('subTeam').textContent = `Team ${fmtUsd(bizMeta.teamUsd)} | Cap ${computePct}%`;
+        el('pipeMeta').textContent = `Pipe ${bizMeta.pipe}`;
+        el('morpheusBadge').textContent = `Morpheus ${bizMeta.morpheus}`;
+        el('computePctMeta').textContent = `${computePct}% rev (<20% cap)`;
+        el('footerAudit').textContent = `All 12 loops verified | Compute ${computePct}% of revenue ($${state.computeUsd.toFixed(0)}/mo)`;
+
+        renderLadder();
+        renderDepts();
+        renderQueue();
+        renderLedger();
+      }
+
+      function renderLadder() {
+        const list = el('ladderList');
+        list.innerHTML = RUNGS.map((r) => `
+          <div class="ladder-row">
+            <span class="ladder-name">${r.name}</span>
+            <div class="ladder-track">
+              <div class="ladder-fill ${r.cls}" style="transform: scaleX(${Math.max(0.03, r.pct / 50)})"></div>
+            </div>
+            <span class="ladder-cost">${r.cost}</span>
+          </div>
+        `).join('');
+      }
+
+      function renderDepts() {
+        const grid = el('deptGrid');
+        grid.innerHTML = DEPTS.map((d, idx) => `
+          <button type="button" class="dept-cell ${d.ask ? 'ask' : ''} ${idx === state.selectedDeptIdx ? 'selected' : ''}" data-dept="${idx}">
+            <span class="dept-code">${d.code}</span>
+            <span class="dept-score">${d.score}</span>
+          </button>
+        `).join('');
+
+        const active = DEPTS[state.selectedDeptIdx];
+        el('deptDetailName').textContent = `${active.code} ${active.score}`;
+        el('deptDetailMeta').textContent = active.note;
+      }
+
+      function renderQueue() {
+        el('queueCountMeta').textContent = `${state.queue.length} pending`;
+        const box = el('decisionQueue');
+        if (!state.queue.length) {
+          box.innerHTML = '<div class="schedule-row"><span class="status-ok">One-Way Door queue clear. All agents operating in safe envelope.</span></div>';
+          return;
+        }
+        box.innerHTML = state.queue.map((item, idx) => {
+          const doorCls = item.highRisk ? 'critical' : (item.door === 'Reversible' ? 'safe' : '');
+          const approveLabel = item.highRisk && !item.armed ? 'Arm Gate' : (item.armed ? 'Confirm Execute' : 'Approve');
+          return `
+            <div class="queue-item" data-qid="${item.id}">
+              <div class="queue-top">
+                <div class="queue-title">${idx + 1}. ${item.title}</div>
+                <span class="queue-door ${doorCls}">${item.door}</span>
+              </div>
+              <div class="queue-sub">
+                <span>${item.party}</span>
+                <span class="mono">${item.amount}</span>
+              </div>
+              <div class="queue-actions">
+                <button type="button" class="btn-hud ${item.armed ? 'warn' : 'primary'}" data-approve="${item.id}">${approveLabel}</button>
+                <button type="button" class="btn-hud danger" data-reject="${item.id}">Reject</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function renderLedger() {
+        const box = el('ledgerStream');
+        box.innerHTML = state.ledger.slice(0, 3).map((entry) => `
+          <div class="ledger-row">
+            <span class="ledger-msg"><span class="ledger-id">${entry.id}</span>${entry.msg}</span>
+            <span class="pane-meta">${entry.undoable ? 'Run & Tell' : 'Verified'}</span>
+          </div>
+        `).join('');
+        el('undoLastBtn').disabled = !state.ledger.some((e) => e.undoable);
+      }
+
+      function addLedger(msg, rev = 0, profit = 0, undoable = true) {
+        const id = '#' + (state.nextId++);
+        state.ledger.unshift({ id, msg, rev, profit, undoable });
+      }
+
+      function dispatchMission(kind) {
+        if (kind === 'sales') {
+          state.rev += 2400;
+          state.profit += 1650;
+          state.loops += 4;
+          addLedger('mission.sales_sprint() -> +$2,400 rev | +4 loops', 2400, 1650, true);
+          el('dispatchFeedback').textContent = 'Sales Sprint executed (+$2,400 MTD | +$1,650 profit)';
+        } else if (kind === 'stripe') {
+          state.rev += 1800;
+          state.profit += 1480;
+          state.loops += 3;
+          addLedger('stripe.reconcile() -> +$1,800 recovered | +3 loops', 1800, 1480, true);
+          el('dispatchFeedback').textContent = 'Stripe reconciliation cleared (+$1,800 MTD)';
+        } else if (kind === 'vault') {
+          state.rev += 620;
+          state.profit += 620;
+          state.churn = Math.max(0.8, Number((state.churn - 0.1).toFixed(1)));
+          state.loops += 2;
+          addLedger('vault.tax_audit() -> +$620 saved | Churn -0.1%', 620, 620, true);
+          el('dispatchFeedback').textContent = 'Tax & Vault optimization complete (-0.1% churn)';
+        }
+        pulseRadarBurst();
+        renderAll();
+      }
+
+      function handleDecision(id, action) {
+        const idx = state.queue.findIndex((q) => q.id === id);
+        if (idx === -1) return;
+        const item = state.queue[idx];
+        if (action === 'approve') {
+          if (item.highRisk && !item.armed) {
+            item.armed = true;
+            renderQueue();
+            el('dispatchFeedback').textContent = `Safety gate armed for ${item.title}. Click Confirm Execute.`;
+            return;
+          }
+          state.rev += item.revDelta;
+          state.profit += item.profitDelta;
+          state.loops += 1;
+          addLedger(`founder.approve(${id}) -> ${item.title}`, item.revDelta, item.profitDelta, false);
+          state.queue.splice(idx, 1);
+          el('dispatchFeedback').textContent = `Approved: ${item.title}`;
+          pulseRadarBurst();
+          renderAll();
+        } else {
+          addLedger(`founder.reject(${id}) -> Held ${item.title}`, 0, 0, false);
+          state.queue.splice(idx, 1);
+          el('dispatchFeedback').textContent = `Held / Rejected: ${item.title}`;
+          renderAll();
+        }
+      }
+
+      function undoLast() {
+        const idx = state.ledger.findIndex((e) => e.undoable);
+        if (idx === -1) return;
+        const [removed] = state.ledger.splice(idx, 1);
+        state.rev = Math.max(0, state.rev - (removed.rev || 0));
+        state.profit = Math.max(0, state.profit - (removed.profit || 0));
+        state.loops = Math.max(0, state.loops - 1);
+        el('dispatchFeedback').textContent = `Reverted ${removed.id}: ${removed.msg}`;
+        renderAll();
+      }
+
+      function playBriefTone() {
+        const btn = el('audioBriefBtn');
+        state.audioPlaying = !state.audioPlaying;
+        btn.textContent = state.audioPlaying ? 'Brief Active' : 'Audio Brief';
+        btn.classList.toggle('primary', state.audioPlaying);
+        if (!state.audioPlaying) return;
+        try {
+          const ctx = new (window.AudioContext || window.webkitAudioContext)();
+          const now = ctx.currentTime;
+          [330, 440, 554.37].forEach((freq, i) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now + i * 0.08);
+            gain.gain.setValueAtTime(0.04, now + i * 0.08);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.08 + 0.35);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + i * 0.08);
+            osc.stop(now + i * 0.08 + 0.36);
+          });
+          el('dispatchFeedback').textContent = 'Audio Brief: 184 loops closed, $33.2k net profit, OmniCorp awaiting MSA.';
+        } catch (_) {}
+      }
+
+      /* 3D LiDAR Point Cloud Canvas Engine */
+      const canvas = el('lidarCanvas');
+      const ctx = canvas.getContext('2d');
+      const STAGE_LABELS = {
+        attract: '01 ATTRACT (GROWTH 94%)',
+        sell: '02 SELL (OMNICORP $18K)',
+        deliver: '03 DELIVER (97.4% OTIF)',
+        collect: '04 COLLECT (STRIPE 99%)',
+        keep: '05 KEEP (1.8% CHURN)',
+        village: '06 EDGE VILLAGE GOA 3D'
+      };
+
+      const points = [];
+      for (let gx = -11; gx <= 11; gx++) {
+        for (let gz = -11; gz <= 11; gz++) {
+          const dist = Math.hypot(gx, gz);
+          if (dist > 11.4) continue;
+          const elev = Math.cos(gx * 0.35) * Math.sin(gz * 0.35) * 1.4 + Math.exp(-dist * 0.16) * 2.1;
+          points.push({ x: gx * 0.55, y: elev, z: gz * 0.55, baseDist: dist });
+        }
+      }
+
+      const nodes = [
+        { key: 'attract', x: -3.2, y: 1.6, z: -2.0, label: 'ATTRACT' },
+        { key: 'sell', x: 0.2, y: 2.4, z: -0.4, label: 'SELL' },
+        { key: 'deliver', x: 3.1, y: 1.5, z: -1.4, label: 'DELIVER' },
+        { key: 'collect', x: 2.2, y: 1.8, z: 2.5, label: 'COLLECT' },
+        { key: 'keep', x: -2.4, y: 1.4, z: 2.2, label: 'KEEP' },
+        { key: 'village', x: 0.0, y: 1.9, z: 3.4, label: 'VILLAGE 3D' }
+      ];
+
+      let camYaw = 0.6;
+      let camPitch = 0.42;
+      let dragging = false;
+      let lastX = 0;
+      let lastY = 0;
+      let sweepPhase = 0;
+      let burstFrames = 0;
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      function pulseRadarBurst() {
+        burstFrames = reducedMotion ? 0 : 28;
+      }
+
+      function resizeCanvas() {
+        const rect = canvas.parentElement.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.max(300, Math.floor(rect.width * dpr));
+        canvas.height = Math.max(240, Math.floor(rect.height * dpr));
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function project3D(px, py, pz, w, h) {
+        const cosY = Math.cos(camYaw);
+        const sinY = Math.sin(camYaw);
+        const x1 = px * cosY - pz * sinY;
+        const z1 = px * sinY + pz * cosY;
+
+        const cosP = Math.cos(camPitch);
+        const sinP = Math.sin(camPitch);
+        const y2 = py * cosP - z1 * sinP;
+        const z2 = py * sinP + z1 * cosP + 13.5;
+
+        const scale = Math.min(w, h) * 0.92 / Math.max(3, z2);
+        return {
+          sx: w * 0.5 + x1 * scale,
+          sy: h * 0.54 - y2 * scale,
+          depth: z2,
+          scale
+        };
+      }
+
+      function drawRadar() {
+        const rect = canvas.parentElement.getBoundingClientRect();
+        const w = rect.width;
+        const h = rect.height;
+
+        const cWell = token('--well');
+        const cLine = token('--line');
+        const cLime = token('--lime');
+        const cInk3 = token('--ink-3');
+        const cInk = token('--ink');
+        const cAmber = token('--amber');
+        const cCyan = token('--cyan');
+
+        ctx.fillStyle = cWell;
+        ctx.fillRect(0, 0, w, h);
+
+        /* Subtle coordinate crosshairs */
+        ctx.strokeStyle = cLine;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(0, h * 0.54);
+        ctx.lineTo(w, h * 0.54);
+        ctx.moveTo(w * 0.5, 0);
+        ctx.lineTo(w * 0.5, h);
+        ctx.stroke();
+
+        const sweepX = Math.sin(sweepPhase) * 6.2;
+
+        /* Render 3D point cloud / Village courtyard mesh */
+        const activeColor = state.lens === 'village' ? cAmber : cLime;
+        for (let i = 0; i < points.length; i++) {
+          const p = points[i];
+          const waveY = state.lens === 'village'
+            ? p.y + Math.sin(p.x * 1.4 + sweepPhase * 1.2) * 0.25
+            : p.y;
+          const proj = project3D(p.x, waveY, p.z, w, h);
+          const nearSweep = Math.abs(p.x - sweepX) < 0.7;
+          ctx.fillStyle = nearSweep ? activeColor : (burstFrames > 0 ? cCyan : cInk3);
+          ctx.globalAlpha = nearSweep ? 0.95 : 0.38;
+          const r = nearSweep ? 2.2 : 1.3;
+          ctx.fillRect(proj.sx - r * 0.5, proj.sy - r * 0.5, r, r);
+        }
+
+        /* Connect topology edges between 5 stages + Village */
+        ctx.globalAlpha = 0.55;
+        ctx.strokeStyle = activeColor;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        const projectedNodes = nodes.map((n) => Object.assign({}, n, project3D(n.x, n.y, n.z, w, h)));
+        for (let i = 0; i < projectedNodes.length; i++) {
+          const a = projectedNodes[i];
+          const b = projectedNodes[(i + 1) % projectedNodes.length];
+          ctx.moveTo(a.sx, a.sy);
+          ctx.lineTo(b.sx, b.sy);
+        }
+        ctx.stroke();
+
+        /* Draw stage callout reticles */
+        ctx.globalAlpha = 1;
+        ctx.font = '600 11px "Geist Mono", monospace';
+        projectedNodes.forEach((n) => {
+          const isActive = n.key === state.activeStage;
+          ctx.strokeStyle = isActive ? activeColor : cInk;
+          ctx.lineWidth = isActive ? 2 : 1;
+          ctx.beginPath();
+          ctx.arc(n.sx, n.sy, isActive ? 7 : 4, 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.fillStyle = isActive ? activeColor : cWell;
+          ctx.beginPath();
+          ctx.arc(n.sx, n.sy, 2.5, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = isActive ? activeColor : cInk;
+          ctx.fillText(n.label, n.sx + 10, n.sy + 4);
+        });
+
+        if (!reducedMotion) {
+          sweepPhase += 0.024;
+          if (!dragging) camYaw += 0.0022;
+          if (burstFrames > 0) burstFrames--;
+          requestAnimationFrame(drawRadar);
+        }
+      }
+
+      /* Event bindings */
+      el('bizSelect').addEventListener('change', (ev) => {
+        state.bizId = ev.target.value;
+        const b = BIZ[state.bizId];
+        state.rev = b.rev;
+        state.profit = b.profit;
+        state.churn = b.churn;
+        state.loops = b.loops;
+        state.computeUsd = b.computeUsd;
+        addLedger(`switch.org("${b.name}") -> Telemetry synchronized`, 0, 0, false);
+        renderAll();
+      });
+
+      el('deptGrid').addEventListener('click', (ev) => {
+        const btn = ev.target.closest('[data-dept]');
+        if (!btn) return;
+        state.selectedDeptIdx = Number(btn.dataset.dept);
+        renderDepts();
+      });
+
+      el('decisionQueue').addEventListener('click', (ev) => {
+        const appBtn = ev.target.closest('[data-approve]');
+        if (appBtn) {
+          handleDecision(appBtn.dataset.approve, 'approve');
+          return;
+        }
+        const rejBtn = ev.target.closest('[data-reject]');
+        if (rejBtn) handleDecision(rejBtn.dataset.reject, 'reject');
+      });
+
+      document.querySelectorAll('[data-dispatch]').forEach((btn) => {
+        btn.addEventListener('click', () => dispatchMission(btn.dataset.dispatch));
+      });
+
+      el('stageBar').addEventListener('click', (ev) => {
+        const btn = ev.target.closest('[data-stage]');
+        if (!btn) return;
+        state.activeStage = btn.dataset.stage;
+        document.querySelectorAll('.stage-node-btn').forEach((b) => b.classList.toggle('active', b === btn));
+        el('radarTelemetryRight').innerHTML = `<div>STAGE: ${STAGE_LABELS[state.activeStage]}</div><div>GATE: ONE-WAY ARMED</div>`;
+        if (state.activeStage === 'village') setLens('village');
+        pulseRadarBurst();
+      });
+
+      function setLens(lens) {
+        state.lens = lens;
+        el('lensLoopsBtn').classList.toggle('active', lens === 'loops');
+        el('lensVillageBtn').classList.toggle('active', lens === 'village');
+        el('radarTitle').textContent = lens === 'village' ? 'Edge City Goa · Walk Courtyard 3D Mesh' : 'Autonomous Loop LiDAR Mesh';
+        if (reducedMotion) drawRadar();
+      }
+
+      el('lensLoopsBtn').addEventListener('click', () => setLens('loops'));
+      el('lensVillageBtn').addEventListener('click', () => setLens('village'));
+      el('undoLastBtn').addEventListener('click', undoLast);
+      el('audioBriefBtn').addEventListener('click', playBriefTone);
+
+      el('cmdForm').addEventListener('submit', (ev) => {
+        ev.preventDefault();
+        const raw = el('cmdInput').value.trim().toLowerCase();
+        if (!raw) return;
+        if (raw.includes('sale')) dispatchMission('sales');
+        else if (raw.includes('stripe') || raw.includes('collect')) dispatchMission('stripe');
+        else if (raw.includes('tax') || raw.includes('vault')) dispatchMission('vault');
+        else if (raw.includes('village')) setLens('village');
+        else if (raw.includes('undo')) undoLast();
+        else if (raw.startsWith('approve') && state.queue[0]) {
+          state.queue[0].armed = true;
+          handleDecision(state.queue[0].id, 'approve');
+        } else {
+          el('dispatchFeedback').textContent = `Command logged: "${raw}"`;
+        }
+        el('cmdInput').value = '';
+      });
+
+      canvas.addEventListener('pointerdown', (ev) => {
+        dragging = true;
+        lastX = ev.clientX;
+        lastY = ev.clientY;
+      });
+      window.addEventListener('pointermove', (ev) => {
+        if (!dragging) return;
+        camYaw += (ev.clientX - lastX) * 0.008;
+        camPitch = Math.max(0.15, Math.min(1.1, camPitch + (ev.clientY - lastY) * 0.006));
+        lastX = ev.clientX;
+        lastY = ev.clientY;
+        if (reducedMotion) drawRadar();
+      });
+      window.addEventListener('pointerup', () => { dragging = false; });
+      window.addEventListener('resize', () => { resizeCanvas(); if (reducedMotion) drawRadar(); });
+
+      function updateClock() {
+        const now = new Date();
+        el('utcClock').textContent = now.toISOString().slice(11, 19) + ' UTC';
+      }
+
+      renderAll();
+      resizeCanvas();
+      drawRadar();
+      updateClock();
+      setInterval(updateClock, 1000);
+    })();
+  </script>
+</body>
+</html>

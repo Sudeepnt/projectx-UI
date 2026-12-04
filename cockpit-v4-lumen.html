@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Project X Cockpit V4: Nocturnal Blueprint Schematic Console uniting Instrument Serif telemetry, live CAD revenue bus routing, 17 AI departments, and one-way door circuit locks." />
+  <title>Project X Cockpit · V4 Blueprint Schematic</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* Hallmark · Lumen Nocturnal Blueprint Schematic */
+    :root {
+      --bg: oklch(13% 0.026 288);
+      --well: oklch(10% 0.022 288);
+      --surface: oklch(17% 0.028 288);
+      --elevated: oklch(21% 0.031 288);
+      --line: oklch(26% 0.032 288);
+      --line-strong: oklch(38% 0.04 288);
+
+      --ink: oklch(95% 0.009 288);
+      --ink-2: oklch(78% 0.016 288);
+      --ink-3: oklch(61% 0.02 288);
+
+      --brass: oklch(82% 0.15 84);
+      --brass-ink: oklch(13% 0.03 84);
+      --brass-well: oklch(24% 0.05 84);
+
+      --rose: oklch(77% 0.15 12);
+      --rose-well: oklch(23% 0.06 12);
+
+      --mint: oklch(80% 0.14 162);
+      --mint-well: oklch(21% 0.04 162);
+
+      --font-serif: 'Instrument Serif', Georgia, serif;
+      --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+      --space-1: 2px;
+      --space-2: 4px;
+      --space-3: 8px;
+      --space-4: 12px;
+      --space-5: 16px;
+      --space-6: 20px;
+
+      --rad-sm: 4px;
+      --dur-fast: 120ms;
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      line-height: 1.4;
+      overflow-x: clip;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--brass);
+      outline-offset: 2px;
+    }
+
+    button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .lumen-shell {
+      display: grid;
+      grid-template-rows: 50px minmax(0, 1fr) 32px;
+      height: 100vh;
+      max-height: 100dvh;
+      background-color: var(--bg);
+      color: var(--ink);
+    }
+
+    /* Header */
+    .lumen-top {
+      background-color: var(--well);
+      color: var(--ink);
+      border-bottom: 1px solid var(--line);
+      padding: 0 var(--space-5);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-4);
+      min-width: 0;
+    }
+
+    .serif-head {
+      font-family: var(--font-serif);
+      font-size: 24px;
+      font-weight: 400;
+      color: var(--brass);
+      line-height: 1;
+      white-space: nowrap;
+    }
+
+    .org-pick {
+      background-color: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--line-strong);
+      border-radius: var(--rad-sm);
+      padding: var(--space-1) var(--space-3);
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .cmd-bar {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      background-color: var(--surface);
+      border: 1px solid var(--line-strong);
+      border-radius: var(--rad-sm);
+      padding: var(--space-1) var(--space-3);
+      flex: 1 1 260px;
+      max-width: 380px;
+      min-width: 0;
+    }
+
+    .cmd-input {
+      flex: 1;
+      border: 0;
+      background: transparent;
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      min-width: 0;
+    }
+
+    .cmd-input:focus { outline: none; }
+
+    .ver-tabs {
+      display: flex;
+      gap: var(--space-1);
+      background-color: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--rad-sm);
+      padding: var(--space-1);
+      flex-shrink: 0;
+    }
+
+    .ver-tabs a {
+      text-decoration: none;
+      color: var(--ink-2);
+      font-size: 12px;
+      font-weight: 500;
+      padding: var(--space-1) var(--space-3);
+      border-radius: var(--rad-sm);
+      white-space: nowrap;
+    }
+
+    .ver-tabs a.active {
+      background-color: var(--brass);
+      color: var(--brass-ink);
+      font-weight: 700;
+    }
+
+    /* Main 3-Column Blueprint Grid */
+    .lumen-grid {
+      display: grid;
+      grid-template-columns: 310px minmax(0, 1.5fr) 340px;
+      gap: 1px;
+      background-color: var(--line);
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .lumen-col {
+      background-color: var(--bg);
+      color: var(--ink);
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      min-height: 0;
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: var(--line-strong) var(--well);
+    }
+
+    .block {
+      padding: var(--space-3) var(--space-4);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .block:last-child { border-bottom: 0; }
+
+    .block-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--space-2);
+      margin-bottom: var(--space-2);
+    }
+
+    .block-title {
+      font-family: var(--font-serif);
+      font-size: 20px;
+      color: var(--ink);
+      margin: 0;
+      font-weight: 400;
+      line-height: 1.1;
+    }
+
+    .block-meta {
+      font-size: 12px;
+      color: var(--ink-3);
+    }
+
+    /* 2x2 Metric Matrix */
+    .stat-matrix {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1px;
+      background-color: var(--line);
+      border: 1px solid var(--line);
+    }
+
+    .stat-cell {
+      background-color: var(--well);
+      color: var(--ink);
+      padding: var(--space-3);
+      min-width: 0;
+    }
+
+    .stat-lbl {
+      font-size: 12px;
+      color: var(--ink-3);
+    }
+
+    .stat-val {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-top: var(--space-1);
+    }
+
+    .stat-val.brass { color: var(--brass); }
+
+    .stat-sub {
+      font-size: 12px;
+      color: var(--mint);
+      margin-top: var(--space-1);
+    }
+
+    /* Center Schematic Board */
+    .schematic-stage {
+      background-color: var(--well);
+      color: var(--ink);
+      display: grid;
+      grid-template-rows: auto minmax(260px, 1fr) auto auto;
+      min-width: 0;
+      min-height: 0;
+    }
+
+    .stage-top {
+      background-color: var(--bg);
+      color: var(--ink);
+      padding: var(--space-3) var(--space-5);
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-3);
+    }
+
+    .cad-wrap {
+      position: relative;
+      background-color: var(--well);
+      color: var(--ink);
+      min-height: 260px;
+      overflow: hidden;
+    }
+
+    .cad-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .node-dock {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 1px;
+      background-color: var(--line);
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .node-tab {
+      background-color: var(--bg);
+      color: var(--ink-2);
+      border: 0;
+      padding: var(--space-3) var(--space-2);
+      text-align: left;
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+    }
+
+    .node-tab.active, .node-tab:hover {
+      background-color: var(--surface);
+      color: var(--brass);
+    }
+
+    .btn-lumen {
+      border: 1px solid var(--line-strong);
+      background-color: var(--surface);
+      color: var(--ink);
+      border-radius: var(--rad-sm);
+      padding: var(--space-1) var(--space-3);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
+    }
+
+    .btn-lumen:hover { border-color: var(--brass); background-color: var(--elevated); }
+    .btn-lumen:active, .node-tab:active, .dept-node:active { transform: translateY(1px); }
+    .btn-lumen.brass { background-color: var(--brass); color: var(--brass-ink); border-color: var(--brass); }
+    .btn-lumen.rose { background-color: var(--rose-well); color: var(--rose); border-color: var(--rose); }
+
+    .mission-bar {
+      background-color: var(--bg);
+      color: var(--ink);
+      padding: var(--space-3) var(--space-5);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: var(--space-2);
+    }
+
+    /* Rung bars */
+    .rung-item {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 70px 44px;
+      gap: var(--space-3);
+      align-items: center;
+      font-size: 12px;
+      padding: var(--space-1) 0;
+    }
+
+    .rung-track {
+      height: 5px;
+      background-color: var(--well);
+      border: 1px solid var(--line);
+      overflow: hidden;
+    }
+
+    .rung-bar {
+      height: 100%;
+      background-color: var(--brass);
+      transform-origin: left center;
+    }
+
+    .rung-bar.free { background-color: var(--mint); }
+    .rung-bar.hard { background-color: var(--rose); }
+
+    /* Queue & Depts */
+    .gate-item {
+      padding: var(--space-2) 0;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-1);
+    }
+
+    .gate-item:last-child { border-bottom: 0; }
+
+    .gate-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-2);
+    }
+
+    .gate-title { font-weight: 600; color: var(--ink); }
+
+    .gate-badge {
+      font-size: 12px;
+      padding: 1px var(--space-2);
+      border-radius: var(--rad-sm);
+      background-color: var(--rose-well);
+      color: var(--rose);
+      border: 1px solid var(--rose);
+      white-space: nowrap;
+    }
+
+    .gate-badge.safe {
+      background-color: var(--mint-well);
+      color: var(--mint);
+      border-color: var(--mint);
+    }
+
+    .dept-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-1);
+    }
+
+    .dept-node {
+      background-color: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--line);
+      border-radius: var(--rad-sm);
+      padding: var(--space-1) var(--space-2);
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .dept-node.selected {
+      border-color: var(--brass);
+      color: var(--brass);
+      background-color: var(--brass-well);
+    }
+
+    .log-row {
+      display: flex;
+      justify-content: space-between;
+      gap: var(--space-2);
+      padding: var(--space-1) 0;
+      border-bottom: 1px solid var(--line);
+      font-size: 12px;
+      color: var(--ink-2);
+    }
+
+    .lumen-foot {
+      background-color: var(--well);
+      color: var(--ink-3);
+      border-top: 1px solid var(--line);
+      padding: 0 var(--space-5);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 12px;
+    }
+
+    @media (max-width: 1120px) {
+      .lumen-shell { height: auto; max-height: none; grid-template-rows: auto; }
+      .lumen-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 1ms !important;
+        transition-duration: 1ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="lumen-shell">
+    <!-- HEADER -->
+    <header class="lumen-top">
+      <div style="display: flex; align-items: center; gap: var(--space-3); flex-shrink: 0;">
+        <span class="serif-head">company zero schematic</span>
+        <select id="bizSelect" class="org-pick" aria-label="Active business">
+          <option value="zero">Company Zero ($48.2k)</option>
+          <option value="apex">Apex Media ($81.4k)</option>
+        </select>
+      </div>
+
+      <form class="cmd-bar" id="cmdForm">
+        <span class="mono" style="color: var(--brass);">&gt;</span>
+        <input id="cmdInput" class="cmd-input" type="text" aria-label="Schematic command prompt" placeholder="run sales | approve 1 | village" />
+      </form>
+
+      <div style="display: flex; align-items: center; gap: var(--space-2); flex-shrink: 0;">
+        <button type="button" class="btn-lumen" id="audioBtn">Audio Brief</button>
+        <nav class="ver-tabs" aria-label="Cockpit variations">
+          <a href="cockpit_versions.html">Gallery</a>
+          <a href="cockpit-v1-lidar.html">V1</a>
+          <a href="cockpit-v2-orbital.html">V2</a>
+          <a href="cockpit-v3-daylight.html">V3</a>
+          <a class="active" href="cockpit-v4-lumen.html">V4</a>
+          <a href="cockpit-v5-terminal.html">V5</a>
+        </nav>
+      </div>
+    </header>
+
+    <!-- MAIN 3-COLUMN BLUEPRINT -->
+    <main class="lumen-grid">
+      <!-- LEFT WING: TELEMETRY, COMPUTE LADDER, SCHEDULE -->
+      <section class="lumen-col" aria-label="Vital metrics and compute architecture">
+        <div class="block">
+          <div class="block-head">
+            <h2 class="block-title">vital telemetry</h2>
+            <span class="block-meta mono" id="pipeLbl">Pipe $124.8k</span>
+          </div>
+          <div class="stat-matrix">
+            <div class="stat-cell">
+              <div class="stat-lbl">Revenue MTD</div>
+              <div class="stat-val brass" id="valRev">$48,250</div>
+              <div class="stat-sub">+14.2% MoM</div>
+            </div>
+            <div class="stat-cell">
+              <div class="stat-lbl">Net Profit</div>
+              <div class="stat-val" id="valProfit">$33,180</div>
+              <div class="stat-sub" id="valMargin">68.8% margin</div>
+            </div>
+            <div class="stat-cell">
+              <div class="stat-lbl">Loops Closed</div>
+              <div class="stat-val" id="valLoops">184</div>
+              <div class="stat-sub">74% Auto | $0.038</div>
+            </div>
+            <div class="stat-cell">
+              <div class="stat-lbl">Monthly Churn</div>
+              <div class="stat-val" id="valChurn">1.8%</div>
+              <div class="stat-sub" id="valMorph">Morpheus 96.8</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="block">
+          <div class="block-head">
+            <h2 class="block-title">compute ladder</h2>
+            <span class="block-meta mono" id="compLbl">0.85% rev (&lt;20%)</span>
+          </div>
+          <div id="rungList"></div>
+        </div>
+
+        <div class="block">
+          <div class="block-head">
+            <h2 class="block-title">today &amp; signals</h2>
+            <span class="block-meta">Edge Goa Sync</span>
+          </div>
+          <div class="log-row">
+            <span>OmniCorp: 4x pricing views overnight</span>
+            <span class="mono" style="color: var(--brass);">82% conf</span>
+          </div>
+          <div class="log-row">
+            <label><input type="checkbox" id="chk1" /> 16:30 Enterprise Walkthrough (OmniCorp)</label>
+            <span class="mono">Today</span>
+          </div>
+          <div class="log-row">
+            <label><input type="checkbox" id="chk2" /> 18:00 Weekly CFO Sign-off (Marcus Vance)</label>
+            <span class="mono">Pro</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- CENTER STAGE: CAD SCHEMATIC BUS SVG + MISSIONS -->
+      <section class="schematic-stage" aria-label="Autonomous circuit schematic">
+        <div class="stage-top">
+          <div>
+            <div class="block-title">enterprise bus topology</div>
+            <div class="block-meta" id="busDetail">Node 02 Sell active: OmniCorp Global MSA ($18,000 ARR) awaiting safety release</div>
+          </div>
+          <button type="button" class="btn-lumen brass" id="villageToggle">Courtyard 3D: On</button>
+        </div>
+
+        <div class="cad-wrap">
+          <svg class="cad-svg" viewBox="0 0 800 420" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+            <defs>
+              <pattern id="cadGrid" width="40" height="40" patternUnits="userSpaceOnUse">
+                <path d="M 40 0 L 0 0 0 40" fill="none" stroke="var(--line)" stroke-width="0.7" />
+              </pattern>
+            </defs>
+            <rect width="800" height="420" fill="url(#cadGrid)" />
+
+            <!-- Chamfered Circuit Bus Traces -->
+            <path d="M 110 130 H 270 L 310 170 H 490 L 530 130 H 680" fill="none" stroke="var(--brass)" stroke-width="2" />
+            <path d="M 110 130 V 280 H 310 L 350 240 H 530 L 570 280 H 680 V 130" fill="none" stroke="var(--line-strong)" stroke-width="1.5" stroke-dasharray="6 4" />
+            <path d="M 400 170 V 345" fill="none" stroke="var(--mint)" stroke-width="2" />
+
+            <!-- Animated Pulse Particle along top bus -->
+            <circle id="busPulse" cx="240" cy="130" r="5" fill="var(--brass)" />
+
+            <!-- Stage Circuit Nodes -->
+            <g id="svgNode0">
+              <rect x="52" y="102" width="116" height="56" rx="4" fill="var(--surface)" stroke="var(--line-strong)" stroke-width="1.5" />
+              <text x="64" y="124" font-size="11" fill="var(--ink-3)">01 Attract</text>
+              <text x="64" y="144" font-size="13" font-weight="700" fill="var(--ink)">Growth 94%</text>
+            </g>
+            <g id="svgNode1">
+              <rect x="278" y="142" width="128" height="56" rx="4" fill="var(--brass-well)" stroke="var(--brass)" stroke-width="2" />
+              <text x="290" y="164" font-size="11" fill="var(--brass)">02 Sell (Active)</text>
+              <text x="290" y="184" font-size="13" font-weight="700" fill="var(--ink)">OmniCorp $18k</text>
+            </g>
+            <g id="svgNode2">
+              <rect x="614" y="102" width="128" height="56" rx="4" fill="var(--surface)" stroke="var(--line-strong)" stroke-width="1.5" />
+              <text x="626" y="124" font-size="11" fill="var(--ink-3)">03 Deliver</text>
+              <text x="626" y="144" font-size="13" font-weight="700" fill="var(--ink)">Ops 97.4%</text>
+            </g>
+            <g id="svgNode3">
+              <rect x="52" y="252" width="128" height="56" rx="4" fill="var(--surface)" stroke="var(--line-strong)" stroke-width="1.5" />
+              <text x="64" y="274" font-size="11" fill="var(--ink-3)">05 Keep</text>
+              <text x="64" y="294" font-size="13" font-weight="700" fill="var(--ink)">Churn 1.8%</text>
+            </g>
+            <g id="svgNode4">
+              <rect x="614" y="252" width="128" height="56" rx="4" fill="var(--surface)" stroke="var(--line-strong)" stroke-width="1.5" />
+              <text x="626" y="274" font-size="11" fill="var(--ink-3)">04 Collect</text>
+              <text x="626" y="294" font-size="13" font-weight="700" fill="var(--ink)">Stripe 99%</text>
+            </g>
+            <g id="svgNode5">
+              <rect x="318" y="330" width="164" height="58" rx="4" fill="var(--mint-well)" stroke="var(--mint)" stroke-width="1.5" />
+              <text x="332" y="353" font-size="11" fill="var(--mint)">06 Edge Goa Village 3D</text>
+              <text x="332" y="374" font-size="13" font-weight="700" fill="var(--ink)">3 AP2 Deals Ready</text>
+            </g>
+          </svg>
+        </div>
+
+        <div class="node-dock" id="nodeDock">
+          <button type="button" class="node-tab" data-node="01 Attract: Inbound marketing running 94% Auto, $124.8k pipe">01 Attract</button>
+          <button type="button" class="node-tab active" data-node="02 Sell: OmniCorp Global MSA ($18,000 ARR, 82% conf) awaiting lock release">02 Sell</button>
+          <button type="button" class="node-tab" data-node="03 Deliver: Product &amp; Delivery running 97.4% OTIF SLA across 5 pods">03 Deliver</button>
+          <button type="button" class="node-tab" data-node="04 Collect: Stripe 12d DSO ledger matched ($3,500 wire settled)">04 Collect</button>
+          <button type="button" class="node-tab" data-node="05 Keep: Support maintaining 1.8% churn and 96 customer health score">05 Keep</button>
+          <button type="button" class="node-tab" data-node="06 Village: Walk Courtyard 3D active with DesignCraft Studio (94.2 score)">06 Village 3D</button>
+        </div>
+
+        <div class="mission-bar">
+          <div style="display: flex; gap: var(--space-2); flex-wrap: wrap;">
+            <button type="button" class="btn-lumen brass" data-dispatch="sales">Run Sales Sprint (+$2.4k)</button>
+            <button type="button" class="btn-lumen" data-dispatch="stripe">Reconcile Stripe (+$1.8k)</button>
+            <button type="button" class="btn-lumen" data-dispatch="vault">Tax &amp; Vault (+$620)</button>
+          </div>
+          <span class="block-meta mono" id="dispatchOut">Bus ready</span>
+        </div>
+      </section>
+
+      <!-- RIGHT WING: CIRCUIT INTERLOCKS, 17 DEPTS, LEDGER -->
+      <section class="lumen-col" aria-label="Decision circuit locks and department table">
+        <div class="block">
+          <div class="block-head">
+            <h2 class="block-title">one-way door locks</h2>
+            <span class="block-meta mono" id="gateCount">4 queued</span>
+          </div>
+          <div id="gateList"></div>
+        </div>
+
+        <div class="block">
+          <div class="block-head">
+            <h2 class="block-title">17 departments</h2>
+            <span class="block-meta mono" id="deptSelMeta">SLS Ask First</span>
+          </div>
+          <div class="dept-grid" id="deptGrid"></div>
+        </div>
+
+        <div class="block">
+          <div class="block-head">
+            <h2 class="block-title">run &amp; tell ledger</h2>
+            <button type="button" class="btn-lumen" id="undoBtn">Undo Last</button>
+          </div>
+          <div id="ledgerList"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="lumen-foot">
+      <span id="footLeft">AUTOPILOT: 74% Auto | 18% Tell | 8% Tap | Morpheus 96.8</span>
+      <span id="footRight">Goa Village Courtyard 3D Active | 0 keys exposed</span>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const ORGS = {
+        zero: { rev: 48250, profit: 33180, churn: 1.8, loops: 184, pipe: 'Pipe $124.8k', morph: 'Morpheus 96.8', comp: 412.40 },
+        apex: { rev: 81400, profit: 58600, churn: 1.2, loops: 412, pipe: 'Pipe $212.0k', morph: 'Morpheus 97.9', comp: 620.10 }
+      };
+
+      const RUNGS = [
+        ['R1 Delete step', 0, '$0.00', 'free'],
+        ['R2 Deterministic rules', 45.2, '$0.00', 'free'],
+        ['R3 Memory lookup', 15.4, '$0.12', ''],
+        ['R4 Small models', 25.1, '$2.80', ''],
+        ['R5 Mid open models', 10.1, '$6.10', ''],
+        ['R6 Frontier models', 4.2, '$9.38', 'hard']
+      ];
+
+      const DEPTS = [
+        ['SLS', '82%', 'Ask First | OmniCorp'], ['FIN', '98%', 'Trusted | 68.8% margin'],
+        ['OPS', '97%', 'Trusted | 97.4% OTIF'], ['BIL', '99%', 'Trusted | 12d DSO'],
+        ['TAX', '96%', 'Trusted | Form 1120'], ['LGL', '91%', 'Ask First | MSA v4.2'],
+        ['CSX', '96%', 'Trusted | 1.8% churn'], ['MKT', '94%', 'Trusted | 32.4% win'],
+        ['PRD', '98%', 'Trusted | 0 Sev-1'], ['CNT', '99%', 'Trusted | Brand 99%'],
+        ['PPL', '92%', 'Trusted | 4 FTE pods'], ['ADM', '100%', 'Trusted | 0 exposed'],
+        ['STR', '97%', 'Brain | 96.8 score'], ['RES', '94%', 'Trusted | Pricing curve'],
+        ['PRX', '95%', 'Trusted | 4.9 X rating'], ['VLG', '94%', 'Ask First | Goa Grid'],
+        ['CPA', '95%', 'Pro | Marcus Vance']
+      ];
+
+      const state = {
+        org: 'zero',
+        rev: 48250,
+        profit: 33180,
+        churn: 1.8,
+        loops: 184,
+        comp: 412.40,
+        deptIdx: 0,
+        courtyard3D: true,
+        nextId: 89423,
+        queue: [
+          { id: 'q1', title: 'Enterprise MSA v4.2: OmniCorp Global', detail: '$18,000 ARR | David Mille', risk: true, armed: false, rev: 1800, profit: 1250 },
+          { id: 'q2', title: 'H100 Reserve Extension: FastCloud', detail: '$4,200/mo | 90d curve clean', risk: true, armed: false, rev: 0, profit: -420 },
+          { id: 'q3', title: 'DesignCraft Studio AP2 Video Deal', detail: '$1,800/mo | 94.2 Village score', risk: false, armed: false, rev: 900, profit: 610 },
+          { id: 'q4', title: 'Publish Q4 +10% Pricing Tier Update', detail: '+6.2% est rev | 60d sim clean', risk: false, armed: false, rev: 2100, profit: 1750 }
+        ],
+        log: [
+          { id: '#89422', text: 'omnicorp.signal() -> 4x pricing views', undo: false },
+          { id: '#89421', text: 'stripe.wire(#1092) -> +$3,500 settled', undo: true, rev: 3500, profit: 2400 },
+          { id: '#89420', text: 'router.cascade() -> Rung 2 Rule ($0.00)', undo: false }
+        ]
+      };
+
+      const $ = (id) => document.getElementById(id);
+
+      function render() {
+        const margin = ((state.profit / Math.max(1, state.rev)) * 100).toFixed(1);
+        const compPct = ((state.comp / Math.max(1, state.rev)) * 100).toFixed(2);
+        const o = ORGS[state.org];
+
+        $('valRev').textContent = '$' + Math.round(state.rev).toLocaleString('en-US');
+        $('valProfit').textContent = '$' + Math.round(state.profit).toLocaleString('en-US');
+        $('valMargin').textContent = `${margin}% margin`;
+        $('valLoops').textContent = String(state.loops);
+        $('valChurn').textContent = `${state.churn.toFixed(1)}%`;
+        $('pipeLbl').textContent = o.pipe;
+        $('valMorph').textContent = o.morph;
+        $('compLbl').textContent = `${compPct}% rev (<20%)`;
+
+        $('rungList').innerHTML = RUNGS.map((r) => `
+          <div class="rung-item">
+            <span>${r[0]}</span>
+            <div class="rung-track"><div class="rung-bar ${r[3]}" style="transform: scaleX(${Math.max(0.04, r[1] / 50)})"></div></div>
+            <span class="mono" style="text-align: right;">${r[2]}</span>
+          </div>
+        `).join('');
+
+        $('gateCount').textContent = `${state.queue.length} queued`;
+        $('gateList').innerHTML = state.queue.length ? state.queue.map((q) => {
+          const btnTxt = q.risk && !q.armed ? 'Arm Lock' : (q.armed ? 'Confirm Execute' : 'Approve');
+          return `
+            <div class="gate-item">
+              <div class="gate-top">
+                <span class="gate-title">${q.title}</span>
+                <span class="gate-badge ${q.risk ? '' : 'safe'}">${q.risk ? 'One-Way' : 'Safe'}</span>
+              </div>
+              <div class="block-meta">${q.detail}</div>
+              <div style="display: flex; gap: var(--space-2);">
+                <button type="button" class="btn-lumen ${q.armed ? 'rose' : 'brass'}" data-act="app" data-id="${q.id}">${btnTxt}</button>
+                <button type="button" class="btn-lumen" data-act="rej" data-id="${q.id}">Hold</button>
+              </div>
+            </div>
+          `;
+        }).join('') : '<div class="block-meta">All circuit locks cleared.</div>';
+
+        $('deptGrid').innerHTML = DEPTS.map((d, i) => `
+          <button type="button" class="dept-node ${i === state.deptIdx ? 'selected' : ''}" data-dept="${i}">
+            <span>${d[0]}</span>
+            <span class="mono">${d[1]}</span>
+          </button>
+        `).join('');
+        $('deptSelMeta').textContent = `${DEPTS[state.deptIdx][0]} ${DEPTS[state.deptIdx][2]}`;
+
+        $('ledgerList').innerHTML = state.log.slice(0, 4).map((l) => `
+          <div class="log-row">
+            <span><span class="mono" style="color: var(--brass);">${l.id}</span> ${l.text}</span>
+            <span class="mono">${l.undo ? 'Undo' : 'Sealed'}</span>
+          </div>
+        `).join('');
+        $('undoBtn').disabled = !state.log.some((l) => l.undo);
+      }
+
+      function runMission(kind) {
+        if (kind === 'sales') {
+          state.rev += 2400; state.profit += 1650; state.loops += 4;
+          state.log.unshift({ id: '#' + (state.nextId++), text: 'mission.sales() +$2,400 rev', rev: 2400, profit: 1650, undo: true });
+          $('dispatchOut').textContent = 'Sales Sprint complete (+$2,400)';
+        } else if (kind === 'stripe') {
+          state.rev += 1800; state.profit += 1480; state.loops += 3;
+          state.log.unshift({ id: '#' + (state.nextId++), text: 'stripe.reconcile() +$1,800 settled', rev: 1800, profit: 1480, undo: true });
+          $('dispatchOut').textContent = 'Stripe reconciled (+$1,800)';
+        } else {
+          state.rev += 620; state.profit += 620; state.churn = Math.max(0.8, Number((state.churn - 0.1).toFixed(1))); state.loops += 2;
+          state.log.unshift({ id: '#' + (state.nextId++), text: 'vault.audit() +$620 saved', rev: 620, profit: 620, undo: true });
+          $('dispatchOut').textContent = 'Vault Tax Audit complete (+$620)';
+        }
+        render();
+      }
+
+      document.querySelectorAll('[data-dispatch]').forEach((b) => {
+        b.addEventListener('click', () => runMission(b.dataset.dispatch));
+      });
+
+      $('nodeDock').addEventListener('click', (ev) => {
+        const btn = ev.target.closest('.node-tab');
+        if (!btn) return;
+        document.querySelectorAll('.node-tab').forEach((n) => n.classList.toggle('active', n === btn));
+        $('busDetail').textContent = btn.dataset.node;
+      });
+
+      $('gateList').addEventListener('click', (ev) => {
+        const btn = ev.target.closest('[data-act]');
+        if (!btn) return;
+        const idx = state.queue.findIndex((q) => q.id === btn.dataset.id);
+        if (idx === -1) return;
+        const q = state.queue[idx];
+        if (btn.dataset.act === 'app') {
+          if (q.risk && !q.armed) { q.armed = true; render(); return; }
+          state.rev += q.rev; state.profit += q.profit; state.loops += 1;
+          state.log.unshift({ id: '#' + (state.nextId++), text: `approve(${q.id}) ${q.title}`, undo: false });
+          state.queue.splice(idx, 1);
+          $('dispatchOut').textContent = `Executed ${q.title}`;
+        } else {
+          state.log.unshift({ id: '#' + (state.nextId++), text: `hold(${q.id}) ${q.title}`, undo: false });
+          state.queue.splice(idx, 1);
+        }
+        render();
+      });
+
+      $('deptGrid').addEventListener('click', (ev) => {
+        const btn = ev.target.closest('[data-dept]');
+        if (!btn) return;
+        state.deptIdx = Number(btn.dataset.dept);
+        render();
+      });
+
+      $('undoBtn').addEventListener('click', () => {
+        const idx = state.log.findIndex((x) => x.undo);
+        if (idx === -1) return;
+        const [item] = state.log.splice(idx, 1);
+        state.rev = Math.max(0, state.rev - (item.rev || 0));
+        state.profit = Math.max(0, state.profit - (item.profit || 0));
+        state.loops = Math.max(0, state.loops - 1);
+        render();
+      });
+
+      $('bizSelect').addEventListener('change', (ev) => {
+        state.org = ev.target.value;
+        const o = ORGS[state.org];
+        state.rev = o.rev; state.profit = o.profit; state.churn = o.churn; state.loops = o.loops; state.comp = o.comp;
+        render();
+      });
+
+      $('villageToggle').addEventListener('click', () => {
+        state.courtyard3D = !state.courtyard3D;
+        $('villageToggle').textContent = state.courtyard3D ? 'Courtyard 3D: On' : 'Village Agent Mode';
+        $('footRight').textContent = state.courtyard3D ? 'Goa Village Courtyard 3D Active | 0 keys exposed' : 'Village Agent Solicit Mode | 3 AP2 deals matched';
+      });
+
+      $('audioBtn').addEventListener('click', () => {
+        $('dispatchOut').textContent = 'Audio Brief: $33.2k profit, 184 loops closed';
+      });
+
+      $('cmdForm').addEventListener('submit', (ev) => {
+        ev.preventDefault();
+        const v = $('cmdInput').value.trim().toLowerCase();
+        if (v.includes('sale')) runMission('sales');
+        else if (v.includes('stripe')) runMission('stripe');
+        else if (v.includes('vault')) runMission('vault');
+        else if (v.startsWith('approve') && state.queue[0]) {
+          state.queue[0].armed = true;
+          const q = state.queue.shift();
+          state.rev += q.rev; state.profit += q.profit; state.loops += 1;
+          render();
+        }
+        $('cmdInput').value = '';
+      });
+
+      /* Subtle Schematic Bus Pulse Animation (prefers-reduced-motion respected) */
+      const pulse = $('busPulse');
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let t = 0;
+      function animBus() {
+        t = (t + 0.008) % 1;
+        const x = 110 + t * 570;
+        const y = x < 270 ? 130 : (x < 310 ? 130 + (x - 270) : (x < 490 ? 170 : (x < 530 ? 170 - (x - 490) : 130)));
+        pulse.setAttribute('cx', x.toFixed(1));
+        pulse.setAttribute('cy', y.toFixed(1));
+        if (!reduced) requestAnimationFrame(animBus);
+      }
+
+      render();
+      if (!reduced) animBus();
+    })();
+  </script>
+</body>
+</html>

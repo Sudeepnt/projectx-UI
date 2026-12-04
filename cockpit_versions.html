@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Project X Cockpit Gallery: compare and launch all 5 distinct single-screen founder cockpit directions alongside the full multi-view prototype." />
+  <title>Project X · 5 Cockpit Explorations</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* Hallmark · Project X 5-Version Chooser Gallery */
+    :root {
+      --bg: oklch(13% 0.012 245);
+      --well: oklch(9.5% 0.01 245);
+      --surface: oklch(17.5% 0.014 245);
+      --elevated: oklch(22% 0.016 245);
+      --line: oklch(27% 0.016 245);
+      --line-strong: oklch(38% 0.02 245);
+
+      --ink: oklch(94% 0.008 245);
+      --ink-2: oklch(76% 0.012 245);
+      --ink-3: oklch(60% 0.014 245);
+
+      --lime: oklch(86% 0.21 130);
+      --lime-ink: oklch(14% 0.04 130);
+      --amber: oklch(78% 0.16 70);
+      --sky: oklch(76% 0.13 230);
+
+      --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+      --space-1: 2px;
+      --space-2: 4px;
+      --space-3: 8px;
+      --space-4: 12px;
+      --space-5: 16px;
+      --space-6: 20px;
+
+      --rad-sm: 4px;
+      --dur-fast: 120ms;
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      line-height: 1.45;
+      overflow-x: clip;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--lime);
+      outline-offset: 2px;
+    }
+
+    button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .gallery-shell {
+      display: grid;
+      grid-template-rows: 54px minmax(0, 1fr);
+      height: 100vh;
+      max-height: 100dvh;
+      background-color: var(--bg);
+      color: var(--ink);
+    }
+
+    .topbar {
+      background-color: var(--well);
+      color: var(--ink);
+      border-bottom: 1px solid var(--line);
+      padding: 0 var(--space-5);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-4);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      flex-shrink: 0;
+    }
+
+    .brand-name {
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--lime);
+      white-space: nowrap;
+    }
+
+    .picker-bar {
+      display: flex;
+      align-items: center;
+      gap: var(--space-1);
+      background-color: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--rad-sm);
+      padding: var(--space-1);
+    }
+
+    .pick-btn {
+      border: 0;
+      background: transparent;
+      color: var(--ink-2);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      padding: var(--space-1) var(--space-3);
+      border-radius: var(--rad-sm);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+    }
+
+    .pick-btn:hover { color: var(--ink); background-color: var(--elevated); }
+    .pick-btn.active { background-color: var(--lime); color: var(--lime-ink); font-weight: 700; }
+    .pick-btn:active, .launch-link:active { transform: translateY(1px); }
+
+    .launch-link {
+      text-decoration: none;
+      background-color: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--line-strong);
+      border-radius: var(--rad-sm);
+      padding: var(--space-1) var(--space-3);
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .launch-link:hover { border-color: var(--lime); color: var(--lime); }
+
+    /* Compare Grid + Full Live Stage */
+    .stage-wrap {
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 340px minmax(0, 1fr);
+      gap: 1px;
+      background-color: var(--line);
+      overflow: hidden;
+    }
+
+    .catalogue {
+      background-color: var(--bg);
+      color: var(--ink);
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      scrollbar-width: thin;
+      scrollbar-color: var(--line-strong) var(--well);
+    }
+
+    .cat-header {
+      padding: var(--space-4) var(--space-5);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .cat-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin: 0 0 var(--space-1) 0;
+      color: var(--ink);
+    }
+
+    .cat-sub {
+      font-size: 12px;
+      color: var(--ink-2);
+    }
+
+    .variant-row {
+      padding: var(--space-4) var(--space-5);
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+      background-color: var(--bg);
+      color: var(--ink);
+      border-left: 3px solid transparent;
+      transition: background-color var(--dur-fast) var(--ease-out);
+    }
+
+    .variant-row:hover { background-color: var(--surface); }
+    .variant-row.active {
+      background-color: var(--surface);
+      border-left-color: var(--lime);
+    }
+
+    .var-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-2);
+    }
+
+    .var-name {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .var-tag {
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--lime);
+      white-space: nowrap;
+    }
+
+    .var-desc {
+      font-size: 12px;
+      color: var(--ink-2);
+      line-height: 1.4;
+    }
+
+    .var-actions {
+      display: flex;
+      gap: var(--space-3);
+      align-items: center;
+      font-size: 12px;
+      color: var(--sky);
+    }
+
+    .preview-pane {
+      background-color: var(--well);
+      color: var(--ink);
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      min-height: 0;
+    }
+
+    .preview-bar {
+      background-color: var(--bg);
+      color: var(--ink);
+      border-bottom: 1px solid var(--line);
+      padding: var(--space-2) var(--space-4);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+    }
+
+    .preview-frame {
+      flex: 1;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      background-color: var(--well);
+    }
+
+    @media (max-width: 1020px) {
+      .gallery-shell { height: auto; max-height: none; grid-template-rows: auto; }
+      .stage-wrap { grid-template-columns: 1fr; }
+      .preview-frame { min-height: 620px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 1ms !important;
+        transition-duration: 1ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="gallery-shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-name">Project X Cockpit Lab</span>
+        <span class="mono" style="font-size: 12px; color: var(--ink-3);">5 Hallmark Zero-Scroll Directions</span>
+      </div>
+
+      <div class="picker-bar" id="pickerBar" role="tablist" aria-label="Select cockpit prototype">
+        <button type="button" class="pick-btn active" data-src="cockpit-v1-lidar.html" data-name="V1 Spatial LiDAR HUD">V1 LiDAR</button>
+        <button type="button" class="pick-btn" data-src="cockpit-v2-orbital.html" data-name="V2 Zero-Radius Flight Deck">V2 Flight</button>
+        <button type="button" class="pick-btn" data-src="cockpit-v3-daylight.html" data-name="V3 Daylight Instrument Deck">V3 Daylight</button>
+        <button type="button" class="pick-btn" data-src="cockpit-v4-lumen.html" data-name="V4 Blueprint Schematic">V4 Blueprint</button>
+        <button type="button" class="pick-btn" data-src="cockpit-v5-terminal.html" data-name="V5 Phosphor Terminal">V5 Terminal</button>
+        <button type="button" class="pick-btn" data-src="project_x_cockpit.html" data-name="Baseline Multi-View OS">Baseline</button>
+      </div>
+
+      <a class="launch-link" id="openNewTab" href="cockpit-v1-lidar.html" target="_blank" rel="noopener">Open Fullscreen</a>
+    </header>
+
+    <main class="stage-wrap">
+      <aside class="catalogue" aria-label="Architecture notes per variation">
+        <div class="cat-header">
+          <h1 class="cat-title">Choose the Founder Cockpit</h1>
+          <div class="cat-sub">Each version enforces one-screen zero-scroll awareness, full business metrics, interactive missions, one-way door safety gates, 17 departments, and Goa Village status.</div>
+        </div>
+
+        <div class="variant-row active" data-row-src="cockpit-v1-lidar.html">
+          <div class="var-top">
+            <span class="var-name">V1 Spatial LiDAR HUD</span>
+            <span class="var-tag">Vantage Dark</span>
+          </div>
+          <div class="var-desc">Steel-blue tactical cockpit centered around a live 3D draggable point-cloud topology &amp; emerald sweep of all 5 revenue stages + Edge Village Goa 3D.</div>
+          <div class="var-actions">
+            <button type="button" class="launch-link" data-src="cockpit-v1-lidar.html" data-name="V1 Spatial LiDAR HUD">Preview V1</button>
+          </div>
+        </div>
+
+        <div class="variant-row" data-row-src="cockpit-v2-orbital.html">
+          <div class="var-top">
+            <span class="var-name">V2 Zero-Radius Flight Deck</span>
+            <span class="var-tag">Rim Avionics</span>
+          </div>
+          <div class="var-desc">Warm obsidian 0px-radius avionics grid parted cleanly by hairlines, UTC + Goa multi-zone chronometer, horizontal flight envelope trace, and dual arming gates.</div>
+          <div class="var-actions">
+            <button type="button" class="launch-link" data-src="cockpit-v2-orbital.html" data-name="V2 Zero-Radius Flight Deck">Preview V2</button>
+          </div>
+        </div>
+
+        <div class="variant-row" data-row-src="cockpit-v3-daylight.html">
+          <div class="var-top">
+            <span class="var-name">V3 Daylight Instrument Deck</span>
+            <span class="var-tag">Ref 1 to 4 Fusion</span>
+          </div>
+          <div class="var-desc">Crisp stone-aluminum industrial instrument deck pairing obsidian pill tray, live analog dial clock, vector stem histogram, and 360 Morpheus compass.</div>
+          <div class="var-actions">
+            <button type="button" class="launch-link" data-src="cockpit-v3-daylight.html" data-name="V3 Daylight Instrument Deck">Preview V3</button>
+          </div>
+        </div>
+
+        <div class="variant-row" data-row-src="cockpit-v4-lumen.html">
+          <div class="var-top">
+            <span class="var-name">V4 Blueprint Schematic</span>
+            <span class="var-tag">Lumen Editorial</span>
+          </div>
+          <div class="var-desc">Twilight violet-black schematic workbench pairing Instrument Serif titles with brass CAD circuit routing across Company Zero&rsquo;s loop nodes.</div>
+          <div class="var-actions">
+            <button type="button" class="launch-link" data-src="cockpit-v4-lumen.html" data-name="V4 Blueprint Schematic">Preview V4</button>
+          </div>
+        </div>
+
+        <div class="variant-row" data-row-src="cockpit-v5-terminal.html">
+          <div class="var-top">
+            <span class="var-name">V5 Phosphor Terminal</span>
+            <span class="var-tag">CLI + Matrix</span>
+          </div>
+          <div class="var-desc">Emerald phosphor CRT screen featuring cursor-reactive ASCII glyph matrix, unified +/- P&amp;L diff stream, and command macro controls.</div>
+          <div class="var-actions">
+            <button type="button" class="launch-link" data-src="cockpit-v5-terminal.html" data-name="V5 Phosphor Terminal">Preview V5</button>
+          </div>
+        </div>
+
+        <div class="variant-row" data-row-src="project_x_cockpit.html">
+          <div class="var-top">
+            <span class="var-name">Baseline Multi-View Prototype</span>
+            <span class="var-tag">Archive</span>
+          </div>
+          <div class="var-desc">Previous pushed multi-view workspace including Walk Courtyard 3D village simulator, Halftone Brand Studio, and Weekly Sync modal.</div>
+          <div class="var-actions">
+            <button type="button" class="launch-link" data-src="project_x_cockpit.html" data-name="Baseline Multi-View OS">Preview Baseline</button>
+          </div>
+        </div>
+      </aside>
+
+      <section class="preview-pane" aria-label="Live cockpit viewport">
+        <div class="preview-bar">
+          <span class="mono" id="activeTitle">V1 Spatial LiDAR HUD (cockpit-v1-lidar.html)</span>
+          <span class="mono" style="color: var(--lime);">All interactions active inside preview</span>
+        </div>
+        <iframe id="previewFrame" class="preview-frame" src="cockpit-v1-lidar.html" title="Live Cockpit Variation Preview"></iframe>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+      const frame = document.getElementById('previewFrame');
+      const titleEl = document.getElementById('activeTitle');
+      const openLink = document.getElementById('openNewTab');
+
+      function selectVersion(src, name) {
+        frame.src = src;
+        titleEl.textContent = `${name} (${src})`;
+        openLink.href = src;
+        document.querySelectorAll('.pick-btn').forEach((b) => b.classList.toggle('active', b.dataset.src === src));
+        document.querySelectorAll('.variant-row').forEach((r) => r.classList.toggle('active', r.dataset.rowSrc === src));
+      }
+
+      document.getElementById('pickerBar').addEventListener('click', (ev) => {
+        const b = ev.target.closest('[data-src]');
+        if (b) selectVersion(b.dataset.src, b.dataset.name);
+      });
+
+      document.querySelector('.catalogue').addEventListener('click', (ev) => {
+        const r = ev.target.closest('[data-src]');
+        if (r) selectVersion(r.dataset.src, r.dataset.name);
+      });
+    })();
+  </script>
+</body>
+</html>

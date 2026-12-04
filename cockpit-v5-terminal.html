@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Project X Cockpit V5: Phosphor Glyph-Core Command Deck with live ASCII waveform matrix, unified P&L diff stream, one-way door terminal gates, and keyboard command line." />
+  <title>Project X Cockpit · V5 Phosphor Terminal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Martian+Mono:wght@400;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* Hallmark · Terminal Phosphor Glyph Command Deck */
+    :root {
+      --bg: oklch(12.5% 0.012 150);
+      --well: oklch(9.5% 0.01 150);
+      --surface: oklch(16.5% 0.014 150);
+      --elevated: oklch(20% 0.017 150);
+      --line: oklch(26% 0.018 150);
+      --line-strong: oklch(36% 0.025 150);
+
+      --ink: oklch(93% 0.012 150);
+      --ink-2: oklch(76% 0.015 150);
+      --ink-3: oklch(60% 0.016 150);
+
+      --phosphor: oklch(85% 0.21 145);
+      --phosphor-ink: oklch(12% 0.04 145);
+      --phosphor-well: oklch(22% 0.06 145);
+
+      --amber: oklch(81% 0.16 80);
+      --amber-well: oklch(23% 0.06 80);
+
+      --crimson: oklch(75% 0.17 22);
+      --crimson-well: oklch(22% 0.06 22);
+
+      --font-sans: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'Martian Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+      --space-1: 2px;
+      --space-2: 4px;
+      --space-3: 8px;
+      --space-4: 12px;
+      --space-5: 16px;
+      --space-6: 20px;
+
+      --rad-sm: 3px;
+      --dur-fast: 100ms;
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      line-height: 1.4;
+      overflow-x: clip;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--phosphor);
+      outline-offset: 2px;
+    }
+
+    button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .term-shell {
+      display: grid;
+      grid-template-rows: 48px minmax(0, 1fr) 32px;
+      height: 100vh;
+      max-height: 100dvh;
+      background-color: var(--bg);
+      color: var(--ink);
+    }
+
+    /* Header Bar */
+    .term-top {
+      background-color: var(--well);
+      color: var(--ink);
+      border-bottom: 1px solid var(--line);
+      padding: 0 var(--space-5);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-4);
+      min-width: 0;
+    }
+
+    .prompt-brand {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      flex-shrink: 0;
+    }
+
+    .brand-tag {
+      font-weight: 700;
+      font-size: 13.5px;
+      color: var(--phosphor);
+      white-space: nowrap;
+    }
+
+    .org-select {
+      background-color: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--line-strong);
+      border-radius: var(--rad-sm);
+      padding: var(--space-1) var(--space-3);
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .cli-form {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      flex: 1 1 300px;
+      max-width: 460px;
+      background-color: var(--well);
+      border: 1px solid var(--line-strong);
+      border-radius: var(--rad-sm);
+      padding: var(--space-1) var(--space-3);
+      min-width: 0;
+    }
+
+    .cli-input {
+      flex: 1;
+      border: 0;
+      background: transparent;
+      color: var(--phosphor);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      min-width: 0;
+    }
+
+    .cli-input:focus { outline: none; }
+
+    .ver-tabs {
+      display: flex;
+      gap: var(--space-1);
+      background-color: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--rad-sm);
+      padding: var(--space-1);
+      flex-shrink: 0;
+    }
+
+    .ver-tabs a {
+      text-decoration: none;
+      color: var(--ink-2);
+      font-size: 12px;
+      font-weight: 500;
+      padding: var(--space-1) var(--space-3);
+      border-radius: var(--rad-sm);
+      white-space: nowrap;
+    }
+
+    .ver-tabs a.active {
+      background-color: var(--phosphor);
+      color: var(--phosphor-ink);
+      font-weight: 700;
+    }
+
+    /* Main 3-Pane Split */
+    .term-grid {
+      display: grid;
+      grid-template-columns: 300px minmax(0, 1.45fr) 350px;
+      gap: 1px;
+      background-color: var(--line);
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .term-col {
+      background-color: var(--bg);
+      color: var(--ink);
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      min-height: 0;
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: var(--line-strong) var(--well);
+    }
+
+    .sec {
+      padding: var(--space-4) var(--space-5);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .sec:last-child { border-bottom: 0; }
+
+    .sec-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-2);
+      margin-bottom: var(--space-3);
+    }
+
+    .sec-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+      margin: 0;
+    }
+
+    .sec-meta {
+      font-size: 12px;
+      color: var(--ink-3);
+    }
+
+    /* 2x2 Readout Grid */
+    .readout-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1px;
+      background-color: var(--line);
+      border: 1px solid var(--line);
+    }
+
+    .readout-cell {
+      background-color: var(--well);
+      color: var(--ink);
+      padding: var(--space-3);
+      min-width: 0;
+    }
+
+    .readout-lbl {
+      font-size: 12px;
+      color: var(--ink-3);
+    }
+
+    .readout-val {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-top: var(--space-1);
+    }
+
+    .readout-val.live { color: var(--phosphor); }
+
+    .readout-sub {
+      font-size: 12px;
+      color: var(--ink-2);
+      margin-top: var(--space-1);
+    }
+
+    /* Center Phosphor Glyph Canvas + Diff Stream */
+    .core-stage {
+      background-color: var(--well);
+      color: var(--ink);
+      display: grid;
+      grid-template-rows: auto minmax(210px, 1fr) auto auto;
+      min-width: 0;
+      min-height: 0;
+    }
+
+    .core-head {
+      background-color: var(--bg);
+      color: var(--ink);
+      padding: var(--space-3) var(--space-5);
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-3);
+    }
+
+    .glyph-box {
+      position: relative;
+      background-color: var(--well);
+      color: var(--ink);
+      min-height: 210px;
+      overflow: hidden;
+    }
+
+    #glyphCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: crosshair;
+    }
+
+    .glyph-hud {
+      position: absolute;
+      bottom: var(--space-3);
+      left: var(--space-4);
+      pointer-events: none;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--phosphor);
+      background-color: var(--well);
+      border: 1px solid var(--line-strong);
+      padding: var(--space-1) var(--space-3);
+      border-radius: var(--rad-sm);
+    }
+
+    /* Unified Diff Stream (Signature Terminal Element) */
+    .diff-box {
+      background-color: var(--bg);
+      color: var(--ink);
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      padding: var(--space-3) var(--space-5);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-1);
+      max-height: 155px;
+      overflow-y: auto;
+    }
+
+    .diff-line {
+      display: flex;
+      justify-content: space-between;
+      gap: var(--space-3);
+      padding: var(--space-1) var(--space-2);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      border-radius: var(--rad-sm);
+    }
+
+    .diff-line.add {
+      background-color: var(--phosphor-well);
+      color: var(--phosphor);
+    }
+
+    .diff-line.del {
+      background-color: var(--crimson-well);
+      color: var(--crimson);
+    }
+
+    .diff-line.warn {
+      background-color: var(--amber-well);
+      color: var(--amber);
+    }
+
+    .macro-bar {
+      background-color: var(--bg);
+      color: var(--ink);
+      padding: var(--space-3) var(--space-5);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: var(--space-2);
+    }
+
+    .btn-term {
+      border: 1px solid var(--line-strong);
+      background-color: var(--surface);
+      color: var(--ink);
+      border-radius: var(--rad-sm);
+      padding: var(--space-1) var(--space-3);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
+    }
+
+    .btn-term:hover { border-color: var(--phosphor); background-color: var(--elevated); }
+    .btn-term:active, .dept-tile:active { transform: translateY(1px); }
+    .btn-term.phosphor { background-color: var(--phosphor); color: var(--phosphor-ink); border-color: var(--phosphor); }
+    .btn-term.amber { background-color: var(--amber-well); color: var(--amber); border-color: var(--amber); }
+    .btn-term.crimson { background-color: var(--crimson-well); color: var(--crimson); border-color: var(--crimson); }
+
+    /* Compute Rungs */
+    .rung-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 68px 44px;
+      align-items: center;
+      gap: var(--space-2);
+      font-size: 12px;
+      padding: var(--space-1) 0;
+    }
+
+    .rung-rail {
+      height: 5px;
+      background-color: var(--well);
+      border: 1px solid var(--line);
+      overflow: hidden;
+    }
+
+    .rung-bar {
+      height: 100%;
+      background-color: var(--phosphor);
+      transform-origin: left center;
+    }
+
+    .rung-bar.frontier { background-color: var(--crimson); }
+
+    /* Right Wing: Command Gates + 17 Depts + Today */
+    .gate-card {
+      padding: var(--space-3) 0;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+    }
+
+    .gate-card:last-child { border-bottom: 0; }
+
+    .dept-matrix {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-1);
+    }
+
+    .dept-tile {
+      background-color: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--line);
+      border-radius: var(--rad-sm);
+      padding: var(--space-1) var(--space-2);
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .dept-tile.active {
+      background-color: var(--phosphor-well);
+      border-color: var(--phosphor);
+      color: var(--phosphor);
+      font-weight: 700;
+    }
+
+    .term-foot {
+      background-color: var(--well);
+      color: var(--ink-3);
+      border-top: 1px solid var(--line);
+      padding: 0 var(--space-5);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 12px;
+    }
+
+    @media (max-width: 1120px) {
+      .term-shell { height: auto; max-height: none; grid-template-rows: auto; }
+      .term-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 1ms !important;
+        transition-duration: 1ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="term-shell">
+    <!-- HEADER -->
+    <header class="term-top">
+      <div class="prompt-brand">
+        <span class="brand-tag">project-x://terminal</span>
+        <select id="bizSelect" class="org-select" aria-label="Active business">
+          <option value="zero">Company Zero ($48.2k)</option>
+          <option value="apex">Apex Media ($81.4k)</option>
+        </select>
+      </div>
+
+      <form class="cli-form" id="cmdForm">
+        <span class="mono" style="color: var(--phosphor);">&gt;_</span>
+        <input id="cmdInput" class="cli-input" type="text" aria-label="Terminal command line" placeholder="run sales | stripe | approve 1 | undo" />
+      </form>
+
+      <div style="display: flex; align-items: center; gap: var(--space-2); flex-shrink: 0;">
+        <button type="button" class="btn-term" id="undoTopBtn">Undo Last</button>
+        <nav class="ver-tabs" aria-label="Cockpit variations">
+          <a href="cockpit_versions.html">Gallery</a>
+          <a href="cockpit-v1-lidar.html">V1</a>
+          <a href="cockpit-v2-orbital.html">V2</a>
+          <a href="cockpit-v3-daylight.html">V3</a>
+          <a href="cockpit-v4-lumen.html">V4</a>
+          <a class="active" href="cockpit-v5-terminal.html">V5</a>
+        </nav>
+      </div>
+    </header>
+
+    <!-- MAIN 3-COLUMN TERMINAL DECK -->
+    <main class="term-grid">
+      <!-- LEFT: KPIs, COMPUTE LADDER, SCHEDULE -->
+      <section class="term-col" aria-label="System vitals and compute cap">
+        <div class="sec">
+          <div class="sec-head">
+            <h2 class="sec-title">Vital Counters</h2>
+            <span class="sec-meta mono" id="morphLbl">Morpheus 96.8</span>
+          </div>
+          <div class="readout-grid">
+            <div class="readout-cell">
+              <div class="readout-lbl">Revenue MTD</div>
+              <div class="readout-val live" id="valRev">$48,250</div>
+              <div class="readout-sub">+14.2% MoM</div>
+            </div>
+            <div class="readout-cell">
+              <div class="readout-lbl">Net Profit</div>
+              <div class="readout-val" id="valProfit">$33,180</div>
+              <div class="readout-sub" id="valMargin">68.8% margin</div>
+            </div>
+            <div class="readout-cell">
+              <div class="readout-lbl">Loops Closed</div>
+              <div class="readout-val" id="valLoops">184</div>
+              <div class="readout-sub">$0.038 / loop</div>
+            </div>
+            <div class="readout-cell">
+              <div class="readout-lbl">Monthly Churn</div>
+              <div class="readout-val" id="valChurn">1.8%</div>
+              <div class="readout-sub" id="valPipe">Pipe $124.8k</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="sec">
+          <div class="sec-head">
+            <h2 class="sec-title">Compute Rung Allocation</h2>
+            <span class="sec-meta mono" id="compMeta">0.85% (&lt;20% cap)</span>
+          </div>
+          <div id="rungList"></div>
+        </div>
+
+        <div class="sec">
+          <div class="sec-head">
+            <h2 class="sec-title">Overnight &amp; Schedule</h2>
+            <span class="sec-meta">Goa 3D Active</span>
+          </div>
+          <div class="sec-meta" style="margin-bottom: var(--space-2); color: var(--amber);">Signal: OmniCorp opened pricing slide 4x (82% conf)</div>
+          <div style="display: flex; flex-direction: column; gap: var(--space-2); font-size: 12px; color: var(--ink-2);">
+            <label><input type="checkbox" id="tchk1" /> 16:30 Enterprise Walkthrough (OmniCorp)</label>
+            <label><input type="checkbox" id="tchk2" /> 18:00 Weekly CFO Sign-off (Marcus Vance)</label>
+          </div>
+        </div>
+      </section>
+
+      <!-- CENTER: PHOSPHOR GLYPH MATRIX + UNIFIED DIFF STREAM -->
+      <section class="core-stage" aria-label="Phosphor glyph matrix and unified diff ledger">
+        <div class="core-head">
+          <div>
+            <div class="sec-title">Phosphor Loop Field (Move pointer to excite waveform)</div>
+            <div class="sec-meta" id="loopStatus">Stage: Sell (OmniCorp $18,000 ARR) | Goa Courtyard 3D Active</div>
+          </div>
+          <button type="button" class="btn-term phosphor" id="villageBtn">Courtyard 3D: On</button>
+        </div>
+
+        <div class="glyph-box">
+          <canvas id="glyphCanvas" aria-hidden="true"></canvas>
+          <div class="glyph-hud" id="glyphHud">74% Auto | 18% Tell | 8% Tap</div>
+        </div>
+
+        <div class="diff-box" id="diffStream" aria-label="Unified business state diff"></div>
+
+        <div class="macro-bar">
+          <div style="display: flex; gap: var(--space-2); flex-wrap: wrap;">
+            <button type="button" class="btn-term phosphor" data-run="sales">run sales (+$2.4k)</button>
+            <button type="button" class="btn-term" data-run="stripe">run stripe (+$1.8k)</button>
+            <button type="button" class="btn-term" data-run="vault">run vault (+$620)</button>
+            <button type="button" class="btn-term" id="briefBtn">audio brief</button>
+          </div>
+          <span class="sec-meta mono" id="macroMsg">Ready</span>
+        </div>
+      </section>
+
+      <!-- RIGHT: COMMAND GATES & 17 DEPARTMENTS -->
+      <section class="term-col" aria-label="One-way door execution gates and departments">
+        <div class="sec">
+          <div class="sec-head">
+            <h2 class="sec-title">One-Way Door Queue</h2>
+            <span class="sec-meta mono" id="qCount">4 queued</span>
+          </div>
+          <div id="gateQueue"></div>
+        </div>
+
+        <div class="sec">
+          <div class="sec-head">
+            <h2 class="sec-title">17 Autonomous Departments</h2>
+            <span class="sec-meta mono" id="deptNote">SLS Ask First</span>
+          </div>
+          <div class="dept-matrix" id="deptMatrix"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="term-foot">
+      <span id="footLeft">tty0: Company Zero | Compute 0.85% ($412/mo)</span>
+      <span id="footRight">DesignCraft Studio 94.2 | 0 keys exposed</span>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const cs = getComputedStyle(document.documentElement);
+      const tok = (n) => cs.getPropertyValue(n).trim();
+
+      const ORGS = {
+        zero: { rev: 48250, profit: 33180, churn: 1.8, loops: 184, pipe: 'Pipe $124.8k', morph: 'Morpheus 96.8', comp: 412.40 },
+        apex: { rev: 81400, profit: 58600, churn: 1.2, loops: 412, pipe: 'Pipe $212.0k', morph: 'Morpheus 97.9', comp: 620.10 }
+      };
+
+      const RUNGS = [
+        ['R1 Delete step', 0, '$0.00', false],
+        ['R2 Deterministic', 45.2, '$0.00', false],
+        ['R3 Memory lookup', 15.4, '$0.12', false],
+        ['R4 Gemma/Qwen', 25.1, '$2.80', false],
+        ['R5 Mid open', 10.1, '$6.10', false],
+        ['R6 Frontier', 4.2, '$9.38', true]
+      ];
+
+      const DEPTS = [
+        ['SLS', '82%', 'Ask First | OmniCorp'], ['FIN', '98%', 'Trusted | 68.8% margin'],
+        ['OPS', '97%', 'Trusted | 97.4% OTIF'], ['BIL', '99%', 'Trusted | 12d DSO'],
+        ['TAX', '96%', 'Trusted | Form 1120'], ['LGL', '91%', 'Ask First | MSA v4.2'],
+        ['CSX', '96%', 'Trusted | 1.8% churn'], ['MKT', '94%', 'Trusted | 32.4% win'],
+        ['PRD', '98%', 'Trusted | 0 Sev-1'], ['CNT', '99%', 'Trusted | Brand 99%'],
+        ['PPL', '92%', 'Trusted | 4 FTE pods'], ['ADM', '100%', 'Trusted | 0 exposed'],
+        ['STR', '97%', 'Brain | 96.8'], ['RES', '94%', 'Trusted | Sim clean'],
+        ['PRX', '95%', 'Trusted | 4.9 Rating'], ['VLG', '94%', 'Ask First | Goa 3D'],
+        ['CPA', '95%', 'Pro | Marcus Vance']
+      ];
+
+      const state = {
+        org: 'zero',
+        rev: 48250,
+        profit: 33180,
+        churn: 1.8,
+        loops: 184,
+        comp: 412.40,
+        deptIdx: 0,
+        courtyard3D: true,
+        queue: [
+          { id: 'q1', title: 'Enterprise MSA v4.2: OmniCorp Global', detail: '$18,000 ARR | David Mille', risk: true, armed: false, rev: 1800, profit: 1250 },
+          { id: 'q2', title: 'H100 Reserve Extension: FastCloud', detail: '$4,200/mo | 90d curve clean', risk: true, armed: false, rev: 0, profit: -420 },
+          { id: 'q3', title: 'DesignCraft Studio AP2 Video Contract', detail: '$1,800/mo | 94.2 Village', risk: false, armed: false, rev: 900, profit: 610 },
+          { id: 'q4', title: 'Publish Q4 +10% Pricing Tier Update', detail: '+6.2% est rev | 60d sim clean', risk: false, armed: false, rev: 2100, profit: 1750 }
+        ],
+        diffs: [
+          { type: 'add', line: '+ stripe.wire(#1092) +$3,500.00 Apex Labs settled', undo: true, rev: 3500, profit: 2400 },
+          { type: 'warn', line: '~ omnicorp.signal() 4x views on Enterprise Pricing (82% conf)', undo: false },
+          { type: 'del', line: '- compute.frontier() $9.38 capped (<20% threshold OK)', undo: false },
+          { type: 'add', line: '+ router.cascade() 45.2% tasks routed at $0.00 cost', undo: false }
+        ]
+      };
+
+      const $ = (id) => document.getElementById(id);
+
+      function render() {
+        const margin = ((state.profit / Math.max(1, state.rev)) * 100).toFixed(1);
+        const compPct = ((state.comp / Math.max(1, state.rev)) * 100).toFixed(2);
+        const o = ORGS[state.org];
+
+        $('valRev').textContent = '$' + Math.round(state.rev).toLocaleString('en-US');
+        $('valProfit').textContent = '$' + Math.round(state.profit).toLocaleString('en-US');
+        $('valMargin').textContent = `${margin}% margin`;
+        $('valLoops').textContent = String(state.loops);
+        $('valChurn').textContent = `${state.churn.toFixed(1)}%`;
+        $('valPipe').textContent = o.pipe;
+        $('morphLbl').textContent = o.morph;
+        $('compMeta').textContent = `${compPct}% (<20% cap)`;
+        $('footLeft').textContent = `tty0: ${state.org === 'zero' ? 'Company Zero' : 'Apex Media'} | Compute ${compPct}% ($${Math.round(state.comp)}/mo)`;
+
+        $('rungList').innerHTML = RUNGS.map((r) => `
+          <div class="rung-row">
+            <span>${r[0]}</span>
+            <div class="rung-rail"><div class="rung-bar ${r[3] ? 'frontier' : ''}" style="transform: scaleX(${Math.max(0.04, r[1] / 50)})"></div></div>
+            <span class="mono" style="text-align: right;">${r[2]}</span>
+          </div>
+        `).join('');
+
+        $('diffStream').innerHTML = state.diffs.slice(0, 6).map((d) => `
+          <div class="diff-line ${d.type}">
+            <span>${d.line}</span>
+            <span>${d.undo ? 'Undoable' : 'Committed'}</span>
+          </div>
+        `).join('');
+        $('undoTopBtn').disabled = !state.diffs.some((d) => d.undo);
+
+        $('qCount').textContent = `${state.queue.length} pending`;
+        $('gateQueue').innerHTML = state.queue.length ? state.queue.map((q) => {
+          const lbl = q.risk && !q.armed ? 'Arm' : (q.armed ? 'Confirm' : 'Approve');
+          return `
+            <div class="gate-card">
+              <div style="display: flex; justify-content: space-between; gap: var(--space-2);">
+                <span style="font-weight: 600;">${q.title}</span>
+                <span class="mono" style="color: ${q.risk ? 'var(--crimson)' : 'var(--phosphor)'};">${q.risk ? '1-Way' : 'Safe'}</span>
+              </div>
+              <div class="sec-meta">${q.detail}</div>
+              <div style="display: flex; gap: var(--space-2);">
+                <button type="button" class="btn-term ${q.armed ? 'amber' : 'phosphor'}" data-act="app" data-id="${q.id}">${lbl}</button>
+                <button type="button" class="btn-term crimson" data-act="rej" data-id="${q.id}">Reject</button>
+              </div>
+            </div>
+          `;
+        }).join('') : '<div class="sec-meta" style="color: var(--phosphor);">Queue clear: all doors verified.</div>';
+
+        $('deptMatrix').innerHTML = DEPTS.map((d, i) => `
+          <button type="button" class="dept-tile ${i === state.deptIdx ? 'active' : ''}" data-dept="${i}">
+            <span>${d[0]}</span>
+            <span class="mono">${d[1]}</span>
+          </button>
+        `).join('');
+        $('deptNote').textContent = `${DEPTS[state.deptIdx][0]} ${DEPTS[state.deptIdx][2]}`;
+      }
+
+      function runMission(kind) {
+        if (kind === 'sales') {
+          state.rev += 2400; state.profit += 1650; state.loops += 4;
+          state.diffs.unshift({ type: 'add', line: '+ mission.sales() +$2,400.00 MTD (+4 loops)', rev: 2400, profit: 1650, undo: true });
+          $('macroMsg').textContent = 'Sales Sprint +$2,400';
+        } else if (kind === 'stripe') {
+          state.rev += 1800; state.profit += 1480; state.loops += 3;
+          state.diffs.unshift({ type: 'add', line: '+ stripe.reconcile() +$1,800.00 settled', rev: 1800, profit: 1480, undo: true });
+          $('macroMsg').textContent = 'Stripe Reconciled +$1,800';
+        } else {
+          state.rev += 620; state.profit += 620; state.churn = Math.max(0.8, Number((state.churn - 0.1).toFixed(1))); state.loops += 2;
+          state.diffs.unshift({ type: 'add', line: '+ vault.audit() +$620.00 saved | Churn -0.1%', rev: 620, profit: 620, undo: true });
+          $('macroMsg').textContent = 'Tax & Vault +$620';
+        }
+        burst = 24;
+        render();
+      }
+
+      function undoLast() {
+        const idx = state.diffs.findIndex((d) => d.undo);
+        if (idx === -1) return;
+        const [item] = state.diffs.splice(idx, 1);
+        state.rev = Math.max(0, state.rev - (item.rev || 0));
+        state.profit = Math.max(0, state.profit - (item.profit || 0));
+        state.loops = Math.max(0, state.loops - 1);
+        $('macroMsg').textContent = 'Reverted last diff';
+        render();
+      }
+
+      document.querySelectorAll('[data-run]').forEach((b) => {
+        b.addEventListener('click', () => runMission(b.dataset.run));
+      });
+
+      $('undoTopBtn').addEventListener('click', undoLast);
+
+      $('gateQueue').addEventListener('click', (ev) => {
+        const btn = ev.target.closest('[data-act]');
+        if (!btn) return;
+        const idx = state.queue.findIndex((q) => q.id === btn.dataset.id);
+        if (idx === -1) return;
+        const q = state.queue[idx];
+        if (btn.dataset.act === 'app') {
+          if (q.risk && !q.armed) { q.armed = true; render(); return; }
+          state.rev += q.rev; state.profit += q.profit; state.loops += 1;
+          state.diffs.unshift({ type: 'add', line: `+ approve(${q.id}) ${q.title}`, undo: false });
+          state.queue.splice(idx, 1);
+        } else {
+          state.diffs.unshift({ type: 'del', line: `- reject(${q.id}) ${q.title}`, undo: false });
+          state.queue.splice(idx, 1);
+        }
+        burst = 20;
+        render();
+      });
+
+      $('deptMatrix').addEventListener('click', (ev) => {
+        const btn = ev.target.closest('[data-dept]');
+        if (!btn) return;
+        state.deptIdx = Number(btn.dataset.dept);
+        render();
+      });
+
+      $('bizSelect').addEventListener('change', (ev) => {
+        state.org = ev.target.value;
+        const o = ORGS[state.org];
+        state.rev = o.rev; state.profit = o.profit; state.churn = o.churn; state.loops = o.loops; state.comp = o.comp;
+        state.diffs.unshift({ type: 'warn', line: `~ switch.org(${state.org}) Telemetry loaded`, undo: false });
+        render();
+      });
+
+      $('villageBtn').addEventListener('click', () => {
+        state.courtyard3D = !state.courtyard3D;
+        $('villageBtn').textContent = state.courtyard3D ? 'Courtyard 3D: On' : 'Village Agent Mode';
+        $('loopStatus').textContent = state.courtyard3D
+          ? 'Stage: Sell (OmniCorp $18,000 ARR) | Goa Courtyard 3D Active'
+          : 'Stage: Village Agent Mode | Soliciting 3 AP2 partners';
+      });
+
+      $('briefBtn').addEventListener('click', () => {
+        $('macroMsg').textContent = 'Brief: 184 loops, $33.2k profit';
+      });
+
+      $('cmdForm').addEventListener('submit', (ev) => {
+        ev.preventDefault();
+        const v = $('cmdInput').value.trim().toLowerCase();
+        if (v.includes('sale')) runMission('sales');
+        else if (v.includes('stripe')) runMission('stripe');
+        else if (v.includes('vault')) runMission('vault');
+        else if (v.includes('undo')) undoLast();
+        else if (v.includes('village')) $('villageBtn').click();
+        else if (v.startsWith('approve') && state.queue[0]) {
+          state.queue[0].armed = true;
+          const q = state.queue.shift();
+          state.rev += q.rev; state.profit += q.profit; state.loops += 1;
+          state.diffs.unshift({ type: 'add', line: `+ cli.approve() ${q.title}`, undo: false });
+          render();
+        }
+        $('cmdInput').value = '';
+      });
+
+      /* Live Phosphor Glyph Matrix Canvas */
+      const canvas = $('glyphCanvas');
+      const ctx = canvas.getContext('2d');
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const glyphs = ' .:-=+*#%@';
+      let mouseX = -999;
+      let mouseY = -999;
+      let phase = 0;
+      let burst = 0;
+
+      function sizeGlyph() {
+        const r = canvas.parentElement.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.max(240, Math.floor(r.width * dpr));
+        canvas.height = Math.max(180, Math.floor(r.height * dpr));
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function drawGlyphs() {
+        const r = canvas.parentElement.getBoundingClientRect();
+        const w = r.width;
+        const h = r.height;
+        const cWell = tok('--well');
+        const cPhos = tok('--phosphor');
+        const cAmber = tok('--amber');
+        const cInk3 = tok('--ink-3');
+
+        ctx.fillStyle = cWell;
+        ctx.fillRect(0, 0, w, h);
+
+        ctx.font = '12px "Martian Mono", monospace';
+        const cw = 13;
+        const ch = 16;
+        const cols = Math.floor(w / cw);
+        const rows = Math.floor(h / ch);
+
+        for (let row = 0; row < rows; row++) {
+          for (let col = 0; col < cols; col++) {
+            const x = col * cw + 6;
+            const y = row * ch + 14;
+            const dx = x - mouseX;
+            const dy = y - mouseY;
+            const dist = Math.hypot(dx, dy);
+            const ripple = dist < 95 ? (95 - dist) / 95 : 0;
+            const wave = (Math.sin(col * 0.25 + phase) * Math.cos(row * 0.35 - phase * 0.7) + 1) * 0.5;
+            const val = Math.min(0.99, wave * 0.65 + ripple * 0.55 + (burst > 0 ? 0.2 : 0));
+            const chIdx = Math.floor(val * (glyphs.length - 1));
+            const sym = glyphs[chIdx];
+            if (sym === ' ') continue;
+            ctx.fillStyle = ripple > 0.3 ? cAmber : (val > 0.55 ? cPhos : cInk3);
+            ctx.globalAlpha = 0.35 + val * 0.65;
+            ctx.fillText(sym, x, y);
+          }
+        }
+        ctx.globalAlpha = 1;
+
+        if (!reduced) {
+          phase += 0.04;
+          if (burst > 0) burst--;
+          requestAnimationFrame(drawGlyphs);
+        }
+      }
+
+      canvas.addEventListener('pointermove', (ev) => {
+        const r = canvas.getBoundingClientRect();
+        mouseX = ev.clientX - r.left;
+        mouseY = ev.clientY - r.top;
+      });
+      canvas.addEventListener('pointerleave', () => { mouseX = -999; mouseY = -999; });
+      window.addEventListener('resize', () => { sizeGlyph(); if (reduced) drawGlyphs(); });
+
+      render();
+      sizeGlyph();
+      drawGlyphs();
+    })();
+  </script>
+</body>
+</html>

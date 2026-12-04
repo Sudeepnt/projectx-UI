@@ -1,0 +1,1123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Project X Cockpit V3: Architectural Daylight Instrument Deck combining industrial stem gauges, live analog clock, Morpheus compass, connected revenue pipeline, and one-way door triage." />
+  <title>Project X Cockpit · V3 Daylight Instrument Deck</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* Hallmark · Wayfind Architectural Daylight Instrument Deck */
+    :root {
+      --stone-bg: oklch(91.5% 0.009 240);
+      --panel: oklch(98% 0.004 240);
+      --well: oklch(88% 0.011 240);
+      --line: oklch(81% 0.012 240);
+      --line-strong: oklch(70% 0.016 240);
+
+      --obsidian: oklch(20% 0.015 245);
+      --obsidian-2: oklch(27% 0.018 245);
+      --obsidian-ink: oklch(99% 0.002 245);
+
+      --ink: oklch(18% 0.014 245);
+      --ink-2: oklch(40% 0.014 245);
+      --ink-3: oklch(50% 0.014 245);
+
+      --signal: oklch(54% 0.21 30);
+      --signal-soft: oklch(94% 0.04 30);
+      --cobalt: oklch(44% 0.16 250);
+      --cobalt-soft: oklch(94% 0.03 250);
+      --moss: oklch(42% 0.12 155);
+      --moss-soft: oklch(94% 0.03 155);
+      --acid: oklch(88% 0.18 115);
+
+      --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+      --space-1: 2px;
+      --space-2: 4px;
+      --space-3: 8px;
+      --space-4: 12px;
+      --space-5: 16px;
+      --space-6: 20px;
+
+      --rad-sm: 6px;
+      --rad-md: 12px;
+      --rad-pill: 999px;
+      --dur-fast: 120ms;
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background-color: var(--stone-bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      line-height: 1.4;
+      overflow-x: clip;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--cobalt);
+      outline-offset: 2px;
+    }
+
+    button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Shell Architecture */
+    .day-shell {
+      display: grid;
+      grid-template-rows: 52px minmax(0, 1fr);
+      grid-template-columns: 56px minmax(0, 1fr);
+      height: 100vh;
+      max-height: 100dvh;
+      gap: var(--space-3);
+      padding: var(--space-3);
+      background-color: var(--stone-bg);
+      color: var(--ink);
+    }
+
+    /* Sculpted Top Obsidian Pill Bar */
+    .top-bar {
+      grid-column: 1 / -1;
+      background-color: var(--obsidian);
+      color: var(--obsidian-ink);
+      border-radius: var(--rad-pill);
+      padding: 0 var(--space-4);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-3);
+      min-width: 0;
+    }
+
+    .top-brand {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-weight: 700;
+      font-size: 13.5px;
+      color: var(--obsidian-ink);
+      white-space: nowrap;
+    }
+
+    .org-select {
+      background-color: var(--obsidian-2);
+      color: var(--obsidian-ink);
+      border: 1px solid var(--ink-3);
+      border-radius: var(--rad-pill);
+      padding: var(--space-1) var(--space-3);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .pill-tabs {
+      display: flex;
+      align-items: center;
+      gap: var(--space-1);
+      background-color: var(--obsidian-2);
+      padding: var(--space-1);
+      border-radius: var(--rad-pill);
+    }
+
+    .pill-tab {
+      border: 0;
+      background: transparent;
+      color: var(--obsidian-ink);
+      border-radius: var(--rad-pill);
+      padding: var(--space-1) var(--space-3);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+    }
+
+    .pill-tab.active {
+      background-color: var(--panel);
+      color: var(--ink);
+      font-weight: 700;
+    }
+
+    .pill-tab:active, .btn-day:active, .node-chip:active {
+      transform: translateY(1px);
+    }
+
+    .ver-pills {
+      display: flex;
+      align-items: center;
+      gap: var(--space-1);
+      background-color: var(--obsidian-2);
+      padding: var(--space-1);
+      border-radius: var(--rad-pill);
+      flex-shrink: 0;
+    }
+
+    .ver-pills a {
+      text-decoration: none;
+      color: var(--obsidian-ink);
+      font-size: 12px;
+      font-weight: 500;
+      padding: var(--space-1) var(--space-3);
+      border-radius: var(--rad-pill);
+      white-space: nowrap;
+    }
+
+    .ver-pills a.active {
+      background-color: var(--acid);
+      color: var(--ink);
+      font-weight: 700;
+    }
+
+    /* Left Obsidian Tool Dock (Ref 4 Monolith Dock) */
+    .left-dock {
+      background-color: var(--obsidian);
+      color: var(--obsidian-ink);
+      border-radius: var(--rad-md);
+      padding: var(--space-3) var(--space-2);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .dock-icons {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+      width: 100%;
+    }
+
+    .dock-btn {
+      width: 100%;
+      height: 36px;
+      border: 0;
+      border-radius: var(--rad-sm);
+      background-color: transparent;
+      color: var(--obsidian-ink);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color var(--dur-fast) var(--ease-out);
+    }
+
+    .dock-btn.active, .dock-btn:hover {
+      background-color: var(--obsidian-2);
+      color: var(--acid);
+    }
+
+    /* Main 3-Column Instrument Grid */
+    .deck-grid {
+      display: grid;
+      grid-template-columns: 270px minmax(0, 1.45fr) 330px;
+      gap: var(--space-3);
+      min-width: 0;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .instrument-panel {
+      background-color: var(--panel);
+      color: var(--ink);
+      border: 1px solid var(--line);
+      border-radius: var(--rad-md);
+      padding: var(--space-4);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+      min-width: 0;
+      min-height: 0;
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: var(--line-strong) var(--panel);
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-2);
+      padding-bottom: var(--space-2);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .panel-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--ink);
+      margin: 0;
+    }
+
+    .panel-note {
+      font-size: 12px;
+      color: var(--ink-3);
+    }
+
+    /* Left Column: Analog Clock + Mini Calendar + Today Planner (Ref 3) */
+    .clock-widget {
+      display: flex;
+      align-items: center;
+      gap: var(--space-4);
+      padding: var(--space-3);
+      background-color: var(--well);
+      border-radius: var(--rad-sm);
+    }
+
+    .clock-svg {
+      width: 84px;
+      height: 84px;
+      flex-shrink: 0;
+    }
+
+    .clock-time {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .clock-date {
+      font-size: 12px;
+      color: var(--ink-2);
+    }
+
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: var(--space-1);
+      text-align: center;
+      font-size: 12px;
+    }
+
+    .cal-dow {
+      color: var(--ink-3);
+      font-weight: 600;
+      padding: var(--space-1) 0;
+    }
+
+    .cal-day {
+      padding: var(--space-1) 0;
+      border-radius: var(--rad-sm);
+      color: var(--ink-2);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .cal-day.today {
+      background-color: var(--obsidian);
+      color: var(--obsidian-ink);
+      font-weight: 700;
+    }
+
+    .cal-day.mark {
+      background-color: var(--cobalt-soft);
+      color: var(--cobalt);
+      font-weight: 600;
+    }
+
+    .planner-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+    }
+
+    .planner-row {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-2);
+      padding: var(--space-2) 0;
+      border-bottom: 1px solid var(--line);
+      font-size: 12px;
+      color: var(--ink-2);
+    }
+
+    .planner-row:last-child { border-bottom: 0; }
+
+    /* Center Column: Vitals + 3 Precision SVG Gauges (Ref 1 & Ref 2) */
+    .vitals-row {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 1px;
+      background-color: var(--line);
+      border: 1px solid var(--line);
+      border-radius: var(--rad-sm);
+      overflow: hidden;
+    }
+
+    .vital-cell {
+      background-color: var(--panel);
+      color: var(--ink);
+      padding: var(--space-3);
+      min-width: 0;
+    }
+
+    .vital-lbl {
+      font-size: 12px;
+      color: var(--ink-3);
+    }
+
+    .vital-num {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-top: var(--space-1);
+    }
+
+    .vital-frac {
+      font-size: 13px;
+      color: var(--ink-3);
+      font-weight: 500;
+    }
+
+    .vital-sub {
+      font-size: 12px;
+      color: var(--moss);
+      margin-top: var(--space-1);
+    }
+
+    /* 3 Matched Precision Instruments */
+    .gauges-trio {
+      display: grid;
+      grid-template-columns: 1.2fr 0.9fr 1fr;
+      gap: 1px;
+      background-color: var(--line);
+      border: 1px solid var(--line);
+      border-radius: var(--rad-sm);
+      overflow: hidden;
+    }
+
+    .gauge-slot {
+      background-color: var(--panel);
+      color: var(--ink);
+      padding: var(--space-3);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-width: 0;
+    }
+
+    .gauge-caption {
+      display: flex;
+      justify-content: space-between;
+      gap: var(--space-3);
+      font-size: 12px;
+      color: var(--ink-2);
+      font-weight: 600;
+      margin-bottom: var(--space-2);
+    }
+
+    .gauge-svg {
+      width: 100%;
+      height: 118px;
+      display: block;
+    }
+
+    .rail-item {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-1);
+      margin-bottom: var(--space-2);
+    }
+
+    .rail-top {
+      display: flex;
+      justify-content: space-between;
+      gap: var(--space-3);
+      font-size: 12px;
+      color: var(--ink-2);
+    }
+
+    .rail-bar {
+      height: 6px;
+      background-color: var(--well);
+      border-radius: var(--rad-pill);
+      overflow: hidden;
+    }
+
+    .rail-fill {
+      height: 100%;
+      background-color: var(--cobalt);
+      transform-origin: left center;
+    }
+
+    .rail-fill.alert { background-color: var(--signal); }
+
+    /* Connected Flow Pipeline (Ref 2) + Dispatch Controls */
+    .pipeline-track {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: var(--space-2);
+      align-items: center;
+      padding: var(--space-2) 0;
+    }
+
+    .node-chip {
+      border: 1px solid var(--line-strong);
+      background-color: var(--well);
+      color: var(--ink);
+      border-radius: var(--rad-sm);
+      padding: var(--space-2);
+      text-align: left;
+      cursor: pointer;
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
+    }
+
+    .node-chip.active {
+      background-color: var(--obsidian);
+      color: var(--obsidian-ink);
+      border-color: var(--obsidian);
+    }
+
+    .dispatch-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-2);
+      flex-wrap: wrap;
+      padding-top: var(--space-2);
+      border-top: 1px solid var(--line);
+    }
+
+    .btn-day {
+      border: 1px solid var(--line-strong);
+      background-color: var(--panel);
+      color: var(--ink);
+      border-radius: var(--rad-pill);
+      padding: var(--space-1) var(--space-4);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
+    }
+
+    .btn-day:hover { background-color: var(--well); border-color: var(--obsidian); }
+    .btn-day.primary { background-color: var(--obsidian); color: var(--obsidian-ink); border-color: var(--obsidian); }
+    .btn-day.signal { background-color: var(--signal-soft); color: var(--signal); border-color: var(--signal); }
+
+    /* Command Inline Bar */
+    .cmd-inline {
+      display: flex;
+      gap: var(--space-2);
+      align-items: center;
+      background-color: var(--well);
+      border-radius: var(--rad-pill);
+      padding: var(--space-1) var(--space-3);
+    }
+
+    .cmd-field {
+      flex: 1;
+      border: 0;
+      background: transparent;
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      padding: var(--space-1);
+    }
+
+    .cmd-field:focus { outline: none; }
+
+    /* Right Wing: Queue + 17 Depts / Ledger */
+    .queue-row {
+      padding: var(--space-3) 0;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+    }
+
+    .queue-row:last-child { border-bottom: 0; }
+
+    .q-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-2);
+    }
+
+    .q-title {
+      font-weight: 600;
+      font-size: 12.5px;
+      color: var(--ink);
+    }
+
+    .q-pill {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 1px var(--space-2);
+      border-radius: var(--rad-pill);
+      white-space: nowrap;
+      background-color: var(--signal-soft);
+      color: var(--signal);
+    }
+
+    .q-pill.safe {
+      background-color: var(--moss-soft);
+      color: var(--moss);
+    }
+
+    .dept-pills {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-1);
+    }
+
+    .dept-chip {
+      border: 1px solid var(--line);
+      background-color: var(--well);
+      color: var(--ink);
+      border-radius: var(--rad-sm);
+      padding: var(--space-1) var(--space-2);
+      font-size: 12px;
+      display: flex;
+      justify-content: space-between;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .dept-chip.selected {
+      background-color: var(--cobalt-soft);
+      border-color: var(--cobalt);
+      color: var(--cobalt);
+      font-weight: 600;
+    }
+
+    .ledger-line {
+      display: flex;
+      justify-content: space-between;
+      gap: var(--space-2);
+      font-size: 12px;
+      color: var(--ink-2);
+      padding: var(--space-1) 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    @media (max-width: 1120px) {
+      .day-shell {
+        height: auto;
+        max-height: none;
+        grid-template-columns: 1fr;
+        grid-template-rows: auto;
+      }
+      .left-dock { display: none; }
+      .deck-grid, .vitals-row, .gauges-trio {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 1ms !important;
+        transition-duration: 1ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="day-shell">
+    <!-- TOP SCULPTED OBSIDIAN BAR (Ref 2) -->
+    <header class="top-bar">
+      <div class="top-brand">
+        <span class="brand-title">Project X Instrument Deck</span>
+        <select id="bizSelect" class="org-select" aria-label="Active business">
+          <option value="zero">Company Zero ($48.2k)</option>
+          <option value="apex">Apex Media ($81.4k)</option>
+        </select>
+      </div>
+
+      <div class="pill-tabs" role="tablist" aria-label="Right wing focus">
+        <button type="button" class="pill-tab active" data-rtab="queue">Approvals (4)</button>
+        <button type="button" class="pill-tab" data-rtab="depts">17 Depts</button>
+        <button type="button" class="pill-tab" data-rtab="ledger">Run &amp; Tell</button>
+      </div>
+
+      <nav class="ver-pills" aria-label="Cockpit variations">
+        <a href="cockpit_versions.html">Gallery</a>
+        <a href="cockpit-v1-lidar.html">V1</a>
+        <a href="cockpit-v2-orbital.html">V2</a>
+        <a class="active" href="cockpit-v3-daylight.html">V3</a>
+        <a href="cockpit-v4-lumen.html">V4</a>
+        <a href="cockpit-v5-terminal.html">V5</a>
+      </nav>
+    </header>
+
+    <!-- LEFT MONOLITH DOCK (Ref 4) -->
+    <aside class="left-dock" aria-label="Instrument lens shortcuts">
+      <div class="dock-icons">
+        <button type="button" class="dock-btn active" title="Cockpit Deck">01</button>
+        <button type="button" class="dock-btn" id="dockAudio" title="Audio Brief">Aud</button>
+        <button type="button" class="dock-btn" id="dockVillage" title="Village Courtyard 3D">Vlg</button>
+        <button type="button" class="dock-btn" id="dockSync" title="Undo Last">Und</button>
+      </div>
+      <div class="mono" style="font-size: 12px; color: var(--acid);" id="dockMorph">96.8</div>
+    </aside>
+
+    <!-- MAIN 3-COLUMN INSTRUMENT CANVAS -->
+    <main class="deck-grid">
+      <!-- LEFT WING: CLOCK, CALENDAR & PLANNER (Ref 3) -->
+      <section class="instrument-panel" aria-label="Chronometer and founder planner">
+        <div class="panel-head">
+          <h2 class="panel-title">Chronometer &amp; Today</h2>
+          <span class="panel-note">Dec Calendar</span>
+        </div>
+
+        <div class="clock-widget">
+          <svg class="clock-svg" viewBox="0 0 100 100" aria-hidden="true">
+            <circle cx="50" cy="50" r="45" fill="var(--panel)" stroke="var(--line-strong)" stroke-width="2" />
+            <circle cx="50" cy="50" r="38" fill="none" stroke="var(--line)" stroke-width="1" stroke-dasharray="2 8" />
+            <line id="handHour" x1="50" y1="50" x2="50" y2="26" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" />
+            <line id="handMin" x1="50" y1="50" x2="72" y2="50" stroke="var(--ink-2)" stroke-width="2" stroke-linecap="round" />
+            <line id="handSec" x1="50" y1="50" x2="50" y2="16" stroke="var(--signal)" stroke-width="1.4" stroke-linecap="round" />
+            <circle cx="50" cy="50" r="3" fill="var(--obsidian)" />
+          </svg>
+          <div>
+            <div class="clock-time" id="digitalClock">12:00</div>
+            <div class="clock-date" id="digitalDate">Fri, Dec 4 | Main Floor</div>
+            <div class="clock-date" style="color: var(--moss); margin-top: var(--space-1);">Courtyard 3D Active</div>
+          </div>
+        </div>
+
+        <div class="cal-grid" aria-label="Month schedule grid">
+          <span class="cal-dow">Mo</span><span class="cal-dow">Tu</span><span class="cal-dow">We</span><span class="cal-dow">Th</span><span class="cal-dow">Fr</span><span class="cal-dow">Sa</span><span class="cal-dow">Su</span>
+          <span class="cal-day">1</span><span class="cal-day">2</span><span class="cal-day">3</span><span class="cal-day today">4</span><span class="cal-day mark">5</span><span class="cal-day">6</span><span class="cal-day">7</span>
+          <span class="cal-day">8</span><span class="cal-day mark">9</span><span class="cal-day">10</span><span class="cal-day">11</span><span class="cal-day">12</span><span class="cal-day">13</span><span class="cal-day">14</span>
+        </div>
+
+        <div class="panel-head">
+          <h2 class="panel-title">Scheduled &amp; Signals</h2>
+          <span class="panel-note">3 items</span>
+        </div>
+        <div class="planner-list">
+          <div class="planner-row">
+            <input type="checkbox" id="plan1" />
+            <label for="plan1">16:30 Enterprise Terms (OmniCorp, David Mille)</label>
+          </div>
+          <div class="planner-row">
+            <input type="checkbox" id="plan2" />
+            <label for="plan2">18:00 Weekly CFO Sign-off (Marcus Vance, CPA)</label>
+          </div>
+          <div class="planner-row">
+            <span class="mono" style="color: var(--signal);">Signal:</span>
+            <span>OmniCorp opened pricing slide 4x overnight (82% conf)</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- CENTER STAGE: TELEMETRY VITALS, 3 VECTOR GAUGES & PIPELINE (Ref 1 & Ref 2) -->
+      <section class="instrument-panel" aria-label="Live telemetry gauges and revenue pipeline">
+        <div class="vitals-row">
+          <div class="vital-cell">
+            <div class="vital-lbl">Revenue MTD</div>
+            <div class="vital-num" id="valRev">$48,250<span class="vital-frac">.00</span></div>
+            <div class="vital-sub">+14.2% MoM target</div>
+          </div>
+          <div class="vital-cell">
+            <div class="vital-lbl">Net Profit</div>
+            <div class="vital-num" id="valProfit">$33,180<span class="vital-frac">.00</span></div>
+            <div class="vital-sub" id="valMargin">68.8% net margin</div>
+          </div>
+          <div class="vital-cell">
+            <div class="vital-lbl">Loops Closed</div>
+            <div class="vital-num" id="valLoops">184<span class="vital-frac"> auto</span></div>
+            <div class="vital-sub">$0.038 cost per loop</div>
+          </div>
+          <div class="vital-cell">
+            <div class="vital-lbl">Monthly Churn</div>
+            <div class="vital-num" id="valChurn">1.8<span class="vital-frac">%</span></div>
+            <div class="vital-sub" id="valPipe">Pipe $124.8k (32.4%)</div>
+          </div>
+        </div>
+
+        <div class="gauges-trio">
+          <!-- Gauge 1: Vertical Stem Velocity Histogram (Ref 1 top middle) -->
+          <div class="gauge-slot">
+            <div class="gauge-caption">
+              <span>Loop Velocity</span>
+              <span class="mono">184 / wk</span>
+            </div>
+            <svg class="gauge-svg" viewBox="0 0 220 110" aria-hidden="true">
+              <line x1="10" y1="95" x2="210" y2="95" stroke="var(--line)" stroke-width="1" />
+              <line x1="25" y1="95" x2="25" y2="38" stroke="var(--ink-3)" stroke-width="2" />
+              <circle cx="25" cy="38" r="3" fill="var(--cobalt)" />
+              <line x1="55" y1="95" x2="55" y2="24" stroke="var(--signal)" stroke-width="2" />
+              <circle cx="55" cy="24" r="3.5" fill="var(--signal)" />
+              <line x1="85" y1="95" x2="85" y2="48" stroke="var(--ink-3)" stroke-width="2" />
+              <circle cx="85" cy="48" r="3" fill="var(--cobalt)" />
+              <line x1="115" y1="95" x2="115" y2="18" stroke="var(--signal)" stroke-width="2" />
+              <circle cx="115" cy="18" r="3.5" fill="var(--signal)" />
+              <line x1="145" y1="95" x2="145" y2="32" stroke="var(--ink-3)" stroke-width="2" />
+              <circle cx="145" cy="32" r="3" fill="var(--cobalt)" />
+              <line x1="175" y1="95" x2="175" y2="26" stroke="var(--signal)" stroke-width="2" />
+              <circle cx="175" cy="26" r="3.5" fill="var(--signal)" />
+              <line x1="200" y1="95" x2="200" y2="42" stroke="var(--ink-3)" stroke-width="2" />
+              <circle cx="200" cy="42" r="3" fill="var(--cobalt)" />
+            </svg>
+          </div>
+
+          <!-- Gauge 2: 360 Compass Dial (Morpheus Calibration, Ref 1 right) -->
+          <div class="gauge-slot">
+            <div class="gauge-caption">
+              <span>Morpheus Compass</span>
+              <span class="mono" id="morphScore">96.8</span>
+            </div>
+            <svg class="gauge-svg" viewBox="0 0 120 110" aria-hidden="true">
+              <circle cx="60" cy="56" r="42" fill="none" stroke="var(--line-strong)" stroke-width="1.5" stroke-dasharray="2 6" />
+              <circle cx="60" cy="56" r="32" fill="none" stroke="var(--line)" stroke-width="1" />
+              <text x="60" y="22" text-anchor="middle" font-size="9" fill="var(--ink-3)">N</text>
+              <text x="98" y="59" text-anchor="middle" font-size="9" fill="var(--ink-3)">E</text>
+              <text x="60" y="96" text-anchor="middle" font-size="9" fill="var(--ink-3)">S</text>
+              <text x="22" y="59" text-anchor="middle" font-size="9" fill="var(--ink-3)">W</text>
+              <line x1="60" y1="56" x2="84" y2="32" stroke="var(--signal)" stroke-width="2.5" stroke-linecap="round" />
+              <circle cx="60" cy="56" r="4" fill="var(--obsidian)" />
+            </svg>
+          </div>
+
+          <!-- Gauge 3: Compute & Unit Envelope Rails (Ref 1 bottom right) -->
+          <div class="gauge-slot">
+            <div class="gauge-caption">
+              <span>Unit &amp; Compute Caps</span>
+              <span class="mono" id="compPctLbl">0.85%</span>
+            </div>
+            <div>
+              <div class="rail-item">
+                <div class="rail-top"><span>Compute (&lt;20% cap)</span><span class="mono" id="compUsdLbl">$412</span></div>
+                <div class="rail-bar"><div class="rail-fill" style="transform: scaleX(0.08);"></div></div>
+              </div>
+              <div class="rail-item">
+                <div class="rail-top"><span>R2 Deterministic Rules</span><span class="mono">45.2%</span></div>
+                <div class="rail-bar"><div class="rail-fill" style="transform: scaleX(0.45);"></div></div>
+              </div>
+              <div class="rail-item">
+                <div class="rail-top"><span>Frontier Model Cap</span><span class="mono">4.2%</span></div>
+                <div class="rail-bar"><div class="rail-fill alert" style="transform: scaleX(0.18);"></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Connected 6-Node Flow & Mission Controls -->
+        <div>
+          <div class="panel-head">
+            <h2 class="panel-title">Connected Revenue Loop &amp; Edge Goa Village</h2>
+            <span class="panel-note" id="stageNote">02 Sell active: OmniCorp $18k ARR</span>
+          </div>
+          <div class="pipeline-track" id="pipeTrack">
+            <button type="button" class="node-chip" data-stage="Attract: Inbound 94% Auto">01 Attract</button>
+            <button type="button" class="node-chip active" data-stage="Sell: OmniCorp $18k ARR (82%)">02 Sell</button>
+            <button type="button" class="node-chip" data-stage="Deliver: 97.4% OTIF SLA">03 Deliver</button>
+            <button type="button" class="node-chip" data-stage="Collect: Stripe 12d DSO matched">04 Collect</button>
+            <button type="button" class="node-chip" data-stage="Keep: 1.8% churn, 96 health">05 Keep</button>
+            <button type="button" class="node-chip" data-stage="Village 3D: DesignCraft 94.2 + 3 AP2 offers">06 Village 3D</button>
+          </div>
+        </div>
+
+        <div class="dispatch-bar">
+          <div style="display: flex; gap: var(--space-2); flex-wrap: wrap;">
+            <button type="button" class="btn-day primary" data-run="sales">Sales Sprint (+$2.4k)</button>
+            <button type="button" class="btn-day" data-run="stripe">Reconcile Stripe (+$1.8k)</button>
+            <button type="button" class="btn-day" data-run="vault">Tax &amp; Vault (+$620)</button>
+          </div>
+          <form class="cmd-inline" id="cmdForm">
+            <span class="mono" style="color: var(--cobalt);">&gt;</span>
+            <input id="cmdInput" class="cmd-field" type="text" aria-label="Deck command bar" placeholder="run sales | approve 1" />
+          </form>
+        </div>
+      </section>
+
+      <!-- RIGHT WING: TABBED APPROVALS / 17 DEPTS / LEDGER -->
+      <section class="instrument-panel" aria-label="Approvals queue and departments">
+        <div class="panel-head">
+          <h2 class="panel-title" id="rightTitle">Needs Your Call (One-Way Doors)</h2>
+          <span class="panel-note" id="rightStatus">4 items</span>
+        </div>
+        <div id="rightBody"></div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const ORGS = {
+        zero: { name: 'Company Zero', rev: 48250, profit: 33180, churn: 1.8, loops: 184, pipe: 'Pipe $124.8k (32.4%)', morph: '96.8', comp: 412.40 },
+        apex: { name: 'Apex Media', rev: 81400, profit: 58600, churn: 1.2, loops: 412, pipe: 'Pipe $212.0k (38.1%)', morph: '97.9', comp: 620.10 }
+      };
+
+      const DEPTS = [
+        ['SLS', '82%', 'Ask First | OmniCorp'],
+        ['FIN', '98%', 'Trusted | 68.8% margin'],
+        ['OPS', '97%', 'Trusted | 97.4% OTIF'],
+        ['BIL', '99%', 'Trusted | 12d DSO'],
+        ['TAX', '96%', 'Trusted | Form 1120'],
+        ['LGL', '91%', 'Ask First | MSA v4.2'],
+        ['CSX', '96%', 'Trusted | 1.8% churn'],
+        ['MKT', '94%', 'Trusted | 32.4% win'],
+        ['PRD', '98%', 'Trusted | 0 Sev-1'],
+        ['CNT', '99%', 'Trusted | 99% Brand'],
+        ['PPL', '92%', 'Trusted | 4 FTE pods'],
+        ['ADM', '100%', 'Trusted | 0 keys exposed'],
+        ['STR', '97%', 'Brain | Morpheus 96.8'],
+        ['RES', '94%', 'Trusted | Pricing sim'],
+        ['PRX', '95%', 'Trusted | 4.9 X score'],
+        ['VLG', '94%', 'Ask First | Goa Grid'],
+        ['CPA', '95%', 'Pro Desk | Marcus Vance']
+      ];
+
+      const state = {
+        org: 'zero',
+        rtab: 'queue',
+        rev: 48250,
+        profit: 33180,
+        churn: 1.8,
+        loops: 184,
+        comp: 412.40,
+        deptIdx: 0,
+        nextId: 89423,
+        queue: [
+          { id: 'q1', title: 'Enterprise MSA v4.2: OmniCorp Global', detail: '$18,000 ARR | David Mille', risk: true, armed: false, rev: 1800, profit: 1250 },
+          { id: 'q2', title: 'H100 Reserve Extension: FastCloud', detail: '$4,200/mo | 90d curve clean', risk: true, armed: false, rev: 0, profit: -420 },
+          { id: 'q3', title: 'DesignCraft Studio AP2 Video Contract', detail: '$1,800/mo | 94.2 Village score', risk: false, armed: false, rev: 900, profit: 610 },
+          { id: 'q4', title: 'Publish Q4 +10% Pricing Tier Update', detail: '+6.2% forecast | 60d sim clean', risk: false, armed: false, rev: 2100, profit: 1750 }
+        ],
+        log: [
+          { id: '#89422', text: 'omnicorp.signal() -> 4x views overnight', undo: false },
+          { id: '#89421', text: 'stripe.wire(#1092) -> +$3,500 settled', undo: true, rev: 3500, profit: 2400 },
+          { id: '#89420', text: 'router.cascade() -> Rung 2 Rule ($0.00)', undo: false }
+        ]
+      };
+
+      const $ = (id) => document.getElementById(id);
+
+      function render() {
+        const margin = ((state.profit / Math.max(1, state.rev)) * 100).toFixed(1);
+        const compPct = ((state.comp / Math.max(1, state.rev)) * 100).toFixed(2);
+        const orgData = ORGS[state.org];
+
+        $('valRev').innerHTML = '$' + Math.round(state.rev).toLocaleString('en-US') + '<span class="vital-frac">.00</span>';
+        $('valProfit').innerHTML = '$' + Math.round(state.profit).toLocaleString('en-US') + '<span class="vital-frac">.00</span>';
+        $('valMargin').textContent = `${margin}% net margin`;
+        $('valLoops').innerHTML = `${state.loops}<span class="vital-frac"> auto</span>`;
+        $('valChurn').innerHTML = `${state.churn.toFixed(1)}<span class="vital-frac">%</span>`;
+        $('valPipe').textContent = orgData.pipe;
+        $('morphScore').textContent = orgData.morph;
+        $('dockMorph').textContent = orgData.morph;
+        $('compPctLbl').textContent = `${compPct}%`;
+        $('compUsdLbl').textContent = '$' + Math.round(state.comp);
+
+        const body = $('rightBody');
+        if (state.rtab === 'queue') {
+          $('rightTitle').textContent = 'Needs Your Call (One-Way Doors)';
+          $('rightStatus').textContent = `${state.queue.length} queued`;
+          body.innerHTML = state.queue.length ? state.queue.map((q) => {
+            const actLabel = q.risk && !q.armed ? 'Arm Gate' : (q.armed ? 'Confirm Execute' : 'Approve');
+            return `
+              <div class="queue-row">
+                <div class="q-head">
+                  <span class="q-title">${q.title}</span>
+                  <span class="q-pill ${q.risk ? '' : 'safe'}">${q.risk ? 'One-Way' : 'Safe'}</span>
+                </div>
+                <div class="panel-note">${q.detail}</div>
+                <div style="display: flex; gap: var(--space-2);">
+                  <button type="button" class="btn-day ${q.armed ? 'signal' : 'primary'}" data-qact="app" data-qid="${q.id}">${actLabel}</button>
+                  <button type="button" class="btn-day" data-qact="rej" data-qid="${q.id}">Hold</button>
+                </div>
+              </div>
+            `;
+          }).join('') : '<div class="panel-note">All One-Way Door gates cleared cleanly.</div>';
+        } else if (state.rtab === 'depts') {
+          $('rightTitle').textContent = '17 Autonomous Departments';
+          $('rightStatus').textContent = DEPTS[state.deptIdx][2];
+          body.innerHTML = `<div class="dept-pills">${DEPTS.map((d, idx) => `
+            <button type="button" class="dept-chip ${idx === state.deptIdx ? 'selected' : ''}" data-dept="${idx}">
+              <span>${d[0]}</span>
+              <span class="mono">${d[1]}</span>
+            </button>
+          `).join('')}</div>`;
+        } else {
+          $('rightTitle').textContent = 'Run & Tell Ledger';
+          $('rightStatus').textContent = `${state.log.length} events`;
+          body.innerHTML = state.log.map((l) => `
+            <div class="ledger-line">
+              <span><span class="mono" style="color: var(--cobalt);">${l.id}</span> ${l.text}</span>
+              <span class="mono">${l.undo ? 'Undoable' : 'Sealed'}</span>
+            </div>
+          `).join('');
+        }
+      }
+
+      function runMission(kind) {
+        if (kind === 'sales') {
+          state.rev += 2400; state.profit += 1650; state.loops += 4;
+          state.log.unshift({ id: '#' + (state.nextId++), text: 'mission.sales() +$2,400 rev', rev: 2400, profit: 1650, undo: true });
+          $('stageNote').textContent = 'Dispatched Sales Sprint (+$2,400 MTD)';
+        } else if (kind === 'stripe') {
+          state.rev += 1800; state.profit += 1480; state.loops += 3;
+          state.log.unshift({ id: '#' + (state.nextId++), text: 'stripe.reconcile() +$1,800 settled', rev: 1800, profit: 1480, undo: true });
+          $('stageNote').textContent = 'Reconciled Stripe ledger (+$1,800 MTD)';
+        } else {
+          state.rev += 620; state.profit += 620; state.churn = Math.max(0.8, Number((state.churn - 0.1).toFixed(1))); state.loops += 2;
+          state.log.unshift({ id: '#' + (state.nextId++), text: 'vault.audit() +$620 | churn -0.1%', rev: 620, profit: 620, undo: true });
+          $('stageNote').textContent = 'Vault Tax Audit saved +$620';
+        }
+        render();
+      }
+
+      function undoLast() {
+        const idx = state.log.findIndex((x) => x.undo);
+        if (idx === -1) return;
+        const [item] = state.log.splice(idx, 1);
+        state.rev = Math.max(0, state.rev - (item.rev || 0));
+        state.profit = Math.max(0, state.profit - (item.profit || 0));
+        state.loops = Math.max(0, state.loops - 1);
+        $('stageNote').textContent = `Reverted ${item.id}`;
+        render();
+      }
+
+      document.querySelectorAll('.pill-tab').forEach((tab) => {
+        tab.addEventListener('click', () => {
+          state.rtab = tab.dataset.rtab;
+          document.querySelectorAll('.pill-tab').forEach((t) => t.classList.toggle('active', t === tab));
+          render();
+        });
+      });
+
+      document.querySelectorAll('[data-run]').forEach((b) => {
+        b.addEventListener('click', () => runMission(b.dataset.run));
+      });
+
+      $('pipeTrack').addEventListener('click', (ev) => {
+        const btn = ev.target.closest('.node-chip');
+        if (!btn) return;
+        document.querySelectorAll('.node-chip').forEach((n) => n.classList.toggle('active', n === btn));
+        $('stageNote').textContent = btn.dataset.stage;
+      });
+
+      $('rightBody').addEventListener('click', (ev) => {
+        const qbtn = ev.target.closest('[data-qact]');
+        if (qbtn) {
+          const idx = state.queue.findIndex((x) => x.id === qbtn.dataset.qid);
+          if (idx === -1) return;
+          const q = state.queue[idx];
+          if (qbtn.dataset.qact === 'app') {
+            if (q.risk && !q.armed) {
+              q.armed = true;
+              render();
+              return;
+            }
+            state.rev += q.rev; state.profit += q.profit; state.loops += 1;
+            state.log.unshift({ id: '#' + (state.nextId++), text: `approve(${q.id}) ${q.title}`, undo: false });
+            state.queue.splice(idx, 1);
+          } else {
+            state.log.unshift({ id: '#' + (state.nextId++), text: `hold(${q.id}) ${q.title}`, undo: false });
+            state.queue.splice(idx, 1);
+          }
+          render();
+          return;
+        }
+        const dbtn = ev.target.closest('[data-dept]');
+        if (dbtn) {
+          state.deptIdx = Number(dbtn.dataset.dept);
+          render();
+        }
+      });
+
+      $('bizSelect').addEventListener('change', (ev) => {
+        state.org = ev.target.value;
+        const o = ORGS[state.org];
+        state.rev = o.rev; state.profit = o.profit; state.churn = o.churn; state.loops = o.loops; state.comp = o.comp;
+        render();
+      });
+
+      $('dockSync').addEventListener('click', undoLast);
+      $('dockVillage').addEventListener('click', () => {
+        $('stageNote').textContent = 'Goa Village Courtyard 3D: DesignCraft 94.2, Nova Copy Collective';
+      });
+      $('dockAudio').addEventListener('click', () => {
+        $('stageNote').textContent = 'Audio Brief: $33,180 net profit, 184 loops closed cleanly';
+      });
+
+      $('cmdForm').addEventListener('submit', (ev) => {
+        ev.preventDefault();
+        const v = $('cmdInput').value.trim().toLowerCase();
+        if (v.includes('sale')) runMission('sales');
+        else if (v.includes('stripe')) runMission('stripe');
+        else if (v.includes('vault')) runMission('vault');
+        else if (v.startsWith('approve') && state.queue[0]) {
+          state.queue[0].armed = true;
+          const q = state.queue.shift();
+          state.rev += q.rev; state.profit += q.profit; state.loops += 1;
+          render();
+        }
+        $('cmdInput').value = '';
+      });
+
+      function tickAnalogClock() {
+        const now = new Date();
+        const h = now.getHours() % 12;
+        const m = now.getMinutes();
+        const s = now.getSeconds();
+        const degS = s * 6;
+        const degM = m * 6 + s * 0.1;
+        const degH = h * 30 + m * 0.5;
+
+        const pt = (deg, len) => {
+          const rad = (deg - 90) * Math.PI / 180;
+          return [50 + Math.cos(rad) * len, 50 + Math.sin(rad) * len];
+        };
+        const [hx, hy] = pt(degH, 22);
+        const [mx, my] = pt(degM, 31);
+        const [sx, sy] = pt(degS, 36);
+        $('handHour').setAttribute('x2', hx.toFixed(1));
+        $('handHour').setAttribute('y2', hy.toFixed(1));
+        $('handMin').setAttribute('x2', mx.toFixed(1));
+        $('handMin').setAttribute('y2', my.toFixed(1));
+        $('handSec').setAttribute('x2', sx.toFixed(1));
+        $('handSec').setAttribute('y2', sy.toFixed(1));
+        $('digitalClock').textContent = now.toTimeString().slice(0, 8);
+      }
+
+      render();
+      tickAnalogClock();
+      setInterval(tickAnalogClock, 1000);
+    })();
+  </script>
+</body>
+</html>

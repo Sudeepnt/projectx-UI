@@ -1,0 +1,1013 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Project X Cockpit V2: Zero-Radius Aerospace Flight Deck featuring live trajectory plotting, multi-zone chronometer, two-stage one-way door arming switches, and 17-department avionics." />
+  <title>Project X Cockpit · V2 Zero-Radius Flight Deck</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600;700&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* Hallmark · Rim Zero-Radius Flight Deck */
+    :root {
+      --bg: oklch(9.5% 0.008 75);
+      --well: oklch(6.5% 0.006 75);
+      --surface: oklch(13% 0.01 75);
+      --elevated: oklch(17% 0.012 75);
+      --line: oklch(24% 0.012 75);
+      --line-strong: oklch(34% 0.015 75);
+
+      --ink: oklch(94% 0.007 75);
+      --ink-2: oklch(76% 0.01 75);
+      --ink-3: oklch(60% 0.012 75);
+
+      --amber: oklch(76% 0.17 52);
+      --amber-ink: oklch(12% 0.03 52);
+      --amber-well: oklch(20% 0.05 52);
+
+      --sky: oklch(76% 0.13 230);
+      --sky-well: oklch(20% 0.04 230);
+
+      --mint: oklch(80% 0.15 155);
+      --mint-well: oklch(20% 0.04 155);
+
+      --red: oklch(75% 0.17 24);
+      --red-well: oklch(21% 0.06 24);
+
+      --font-sans: 'Instrument Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+      --space-1: 2px;
+      --space-2: 4px;
+      --space-3: 8px;
+      --space-4: 12px;
+      --space-5: 16px;
+      --space-6: 20px;
+
+      --dur-fast: 110ms;
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      line-height: 1.4;
+      overflow-x: clip;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--amber);
+      outline-offset: 2px;
+    }
+
+    button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .flight-deck {
+      display: grid;
+      grid-template-rows: 46px 88px 200px minmax(0, 1fr) 30px;
+      height: 100vh;
+      max-height: 100dvh;
+      background-color: var(--line);
+      gap: 1px;
+    }
+
+    /* Row 1: Chronometer & Top Flight Rail */
+    .top-rail {
+      background-color: var(--well);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-4);
+      padding: 0 var(--space-5);
+      min-width: 0;
+    }
+
+    .flight-id {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      flex-shrink: 0;
+    }
+
+    .callsign {
+      font-weight: 700;
+      font-size: 13.5px;
+      color: var(--amber);
+      white-space: nowrap;
+    }
+
+    .org-pick {
+      appearance: none;
+      background-color: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--line-strong);
+      border-radius: 0;
+      padding: var(--space-1) var(--space-3);
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .chrono-strip {
+      display: flex;
+      align-items: center;
+      gap: var(--space-5);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-2);
+    }
+
+    .chrono-item {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-2);
+      white-space: nowrap;
+    }
+
+    .chrono-zone {
+      color: var(--ink-3);
+      font-family: var(--font-sans);
+      font-size: 12px;
+    }
+
+    .cmd-shell {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      border: 1px solid var(--line-strong);
+      background-color: var(--surface);
+      padding: var(--space-1) var(--space-3);
+      flex: 1 1 220px;
+      max-width: 340px;
+      min-width: 0;
+    }
+
+    .cmd-box {
+      flex: 1;
+      min-width: 0;
+      border: 0;
+      background: transparent;
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 12px;
+    }
+
+    .cmd-box:focus { outline: none; }
+
+    .ver-nav {
+      display: flex;
+      align-items: center;
+      border: 1px solid var(--line);
+      background-color: var(--surface);
+      flex-shrink: 0;
+    }
+
+    .ver-nav a {
+      text-decoration: none;
+      color: var(--ink-2);
+      font-size: 12px;
+      font-weight: 500;
+      padding: var(--space-1) var(--space-3);
+      border-right: 1px solid var(--line);
+      white-space: nowrap;
+      transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+    }
+
+    .ver-nav a:last-child { border-right: 0; }
+    .ver-nav a:hover { background-color: var(--elevated); color: var(--ink); }
+    .ver-nav a.active { background-color: var(--amber); color: var(--amber-ink); font-weight: 700; }
+
+    /* Row 2: Oversized 4-Column Instrument Strip */
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr)) 260px;
+      background-color: var(--line);
+      gap: 1px;
+    }
+
+    .kpi-block {
+      background-color: var(--bg);
+      color: var(--ink);
+      padding: var(--space-3) var(--space-5);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-width: 0;
+    }
+
+    .kpi-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--space-2);
+    }
+
+    .kpi-name {
+      font-size: 12px;
+      color: var(--ink-3);
+      font-weight: 500;
+    }
+
+    .kpi-delta {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--mint);
+    }
+
+    .kpi-delta.warn { color: var(--amber); }
+
+    .kpi-figure {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 30px;
+      font-weight: 700;
+      line-height: 1.1;
+      color: var(--ink);
+      margin-top: var(--space-1);
+    }
+
+    .kpi-figure.amber { color: var(--amber); }
+
+    .dispatch-panel {
+      background-color: var(--surface);
+      color: var(--ink);
+      padding: var(--space-2) var(--space-4);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: var(--space-2);
+    }
+
+    .btn-row {
+      display: flex;
+      gap: var(--space-2);
+      flex-wrap: wrap;
+    }
+
+    .btn-avionics {
+      border: 1px solid var(--line-strong);
+      background-color: var(--well);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      padding: var(--space-1) var(--space-3);
+      border-radius: 0;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
+    }
+
+    .btn-avionics:hover { border-color: var(--amber); background-color: var(--elevated); }
+    .btn-avionics:active, .wp-btn:active, .dept-item:active { transform: translateY(1px); }
+    .btn-avionics.amber { background-color: var(--amber); color: var(--amber-ink); border-color: var(--amber); }
+    .btn-avionics.sky { border-color: var(--sky); color: var(--sky); background-color: var(--sky-well); }
+    .btn-avionics.danger { border-color: var(--red); color: var(--red); background-color: var(--red-well); }
+
+    /* Row 3: Horizontal Flight Trajectory Plot */
+    .trajectory-deck {
+      background-color: var(--line);
+      color: var(--ink);
+      display: grid;
+      grid-template-columns: 230px minmax(0, 1fr);
+      gap: 1px;
+      min-height: 0;
+    }
+
+    .traj-meta {
+      background-color: var(--bg);
+      color: var(--ink);
+      padding: var(--space-4) var(--space-5);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .traj-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink);
+      margin: 0 0 var(--space-1) 0;
+    }
+
+    .traj-stat {
+      font-size: 12px;
+      color: var(--ink-2);
+    }
+
+    .traj-chart-box {
+      position: relative;
+      background-color: var(--well);
+      padding: var(--space-3) var(--space-5);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-width: 0;
+    }
+
+    .traj-svg {
+      width: 100%;
+      height: 126px;
+      display: block;
+    }
+
+    .waypoint-bar {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: var(--space-2);
+    }
+
+    .wp-btn {
+      background-color: var(--surface);
+      border: 1px solid var(--line);
+      color: var(--ink-2);
+      padding: var(--space-1) var(--space-2);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 500;
+      text-align: left;
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: border-color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
+    }
+
+    .wp-btn.active {
+      border-color: var(--sky);
+      background-color: var(--sky-well);
+      color: var(--sky);
+      font-weight: 600;
+    }
+
+    /* Row 4: Lower 3-Column Avionics Deck */
+    .lower-deck {
+      display: grid;
+      grid-template-columns: minmax(320px, 1.15fr) minmax(320px, 1.05fr) minmax(290px, 0.9fr);
+      gap: 1px;
+      background-color: var(--line);
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .col-pane {
+      background-color: var(--bg);
+      color: var(--ink);
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      min-height: 0;
+      overflow-y: auto;
+      padding: var(--space-4) var(--space-5);
+      gap: var(--space-3);
+      scrollbar-width: thin;
+      scrollbar-color: var(--line-strong) var(--well);
+    }
+
+    .sec-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: var(--space-2);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .sec-title {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--ink);
+      margin: 0;
+    }
+
+    .sec-count {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--sky);
+    }
+
+    /* Physical Arming Switches for One-Way Doors */
+    .arm-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: var(--space-3);
+      padding: var(--space-3) 0;
+      border-bottom: 1px solid var(--line);
+      align-items: center;
+    }
+
+    .arm-row:last-child { border-bottom: 0; }
+
+    .arm-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .arm-meta {
+      font-size: 12px;
+      color: var(--ink-2);
+      margin-top: var(--space-1);
+    }
+
+    .arm-tag {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 1px var(--space-2);
+      margin-right: var(--space-2);
+      background-color: var(--red-well);
+      color: var(--red);
+      border: 1px solid var(--red);
+    }
+
+    .arm-tag.safe {
+      background-color: var(--mint-well);
+      color: var(--mint);
+      border-color: var(--mint);
+    }
+
+    .switch-controls {
+      display: flex;
+      gap: var(--space-2);
+      align-items: center;
+    }
+
+    /* 17 Dept Matrix + Compute Rungs */
+    .dept-table {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1px;
+      background-color: var(--line);
+      border: 1px solid var(--line);
+    }
+
+    .dept-item {
+      background-color: var(--surface);
+      border: 0;
+      padding: var(--space-2) var(--space-3);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: var(--ink);
+      font-size: 12px;
+      cursor: pointer;
+      text-align: left;
+      white-space: nowrap;
+      transition: background-color var(--dur-fast) var(--ease-out);
+    }
+
+    .dept-item:hover, .dept-item.active {
+      background-color: var(--elevated);
+      color: var(--amber);
+    }
+
+    .rung-strip {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 72px 46px;
+      gap: var(--space-3);
+      align-items: center;
+      font-size: 12px;
+      padding: var(--space-1) 0;
+    }
+
+    .rung-bar {
+      height: 5px;
+      background-color: var(--well);
+      border: 1px solid var(--line);
+      overflow: hidden;
+    }
+
+    .rung-fill {
+      height: 100%;
+      background-color: var(--sky);
+      transform-origin: left center;
+    }
+
+    .rung-fill.zero { background-color: var(--mint); }
+
+    /* Telemetry Log & Checklist */
+    .rec-item {
+      display: flex;
+      justify-content: space-between;
+      gap: var(--space-2);
+      padding: var(--space-2) 0;
+      border-bottom: 1px solid var(--line);
+      font-size: 12px;
+    }
+
+    .rec-msg {
+      color: var(--ink-2);
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .village-banner {
+      padding: var(--space-3);
+      background-color: var(--surface);
+      border: 1px solid var(--line-strong);
+      font-size: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-3);
+    }
+
+    /* Row 5: Status Footer */
+    .status-bar {
+      background-color: var(--well);
+      padding: 0 var(--space-5);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-3);
+    }
+
+    @media (max-width: 1120px) {
+      .flight-deck {
+        height: auto;
+        max-height: none;
+        grid-template-rows: auto;
+      }
+      .kpi-strip, .trajectory-deck, .lower-deck {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 1ms !important;
+        transition-duration: 1ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="flight-deck">
+    <!-- ROW 1 -->
+    <header class="top-rail">
+      <div class="flight-id">
+        <span class="callsign">Project X Flight Deck</span>
+        <select id="bizSelect" class="org-pick" aria-label="Select business">
+          <option value="zero">Company Zero ($48.2k)</option>
+          <option value="apex">Apex Media ($81.4k)</option>
+        </select>
+      </div>
+
+      <div class="chrono-strip">
+        <span class="chrono-item"><span class="chrono-zone">UTC</span> <span id="utcNow">12:00:00</span></span>
+        <span class="chrono-item"><span class="chrono-zone">Goa Village</span> <span id="goaNow">17:30:00</span></span>
+        <span class="chrono-item"><span class="chrono-zone">Morpheus</span> <span id="morphVal">96.8</span></span>
+      </div>
+
+      <form class="cmd-shell" id="cmdForm">
+        <span class="mono" style="color: var(--amber);">&gt;</span>
+        <input id="cmdInput" class="cmd-box" type="text" aria-label="Flight command input" placeholder="run sales | approve 1 | village" />
+      </form>
+
+      <nav class="ver-nav" aria-label="Cockpit variations">
+        <a href="cockpit_versions.html">Gallery</a>
+        <a href="cockpit-v1-lidar.html">V1</a>
+        <a class="active" href="cockpit-v2-orbital.html">V2</a>
+        <a href="cockpit-v3-daylight.html">V3</a>
+        <a href="cockpit-v4-lumen.html">V4</a>
+        <a href="cockpit-v5-terminal.html">V5</a>
+      </nav>
+    </header>
+
+    <!-- ROW 2: OVERSIZED METRICS + MISSION TRIGGER PANEL -->
+    <section class="kpi-strip" aria-label="Core flight instrumentation">
+      <div class="kpi-block">
+        <div class="kpi-top">
+          <span class="kpi-name">Revenue MTD</span>
+          <span class="kpi-delta">+14.2% MoM</span>
+        </div>
+        <div class="kpi-figure amber" id="valRev">$48,250</div>
+      </div>
+      <div class="kpi-block">
+        <div class="kpi-top">
+          <span class="kpi-name">Net Profit</span>
+          <span class="kpi-delta" id="valMargin">68.8% margin</span>
+        </div>
+        <div class="kpi-figure" id="valProfit">$33,180</div>
+      </div>
+      <div class="kpi-block">
+        <div class="kpi-top">
+          <span class="kpi-name">Loops Closed</span>
+          <span class="kpi-delta">$0.038 / loop</span>
+        </div>
+        <div class="kpi-figure" id="valLoops">184</div>
+      </div>
+      <div class="kpi-block">
+        <div class="kpi-top">
+          <span class="kpi-name">Monthly Churn</span>
+          <span class="kpi-delta warn" id="valPipe">Pipe $124.8k</span>
+        </div>
+        <div class="kpi-figure" id="valChurn">1.8%</div>
+      </div>
+      <div class="dispatch-panel">
+        <div class="btn-row">
+          <button type="button" class="btn-avionics amber" data-mission="sales">Sales (+$2.4k)</button>
+          <button type="button" class="btn-avionics" data-mission="stripe">Stripe (+$1.8k)</button>
+          <button type="button" class="btn-avionics" data-mission="vault">Vault (+$620)</button>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn-avionics sky" id="briefBtn">Audio Brief</button>
+          <button type="button" class="btn-avionics" id="villageBtn">Courtyard 3D: On</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ROW 3: HORIZONTAL FLIGHT TRAJECTORY & WAYPOINTS -->
+    <section class="trajectory-deck" aria-label="Autonomous revenue loop trajectory">
+      <div class="traj-meta">
+        <div>
+          <h2 class="traj-title">Loop Flight Envelope</h2>
+          <div class="traj-stat" id="wpSummary">Waypoint 02 Sell: OmniCorp Global ($18,000 ARR, 82% conf)</div>
+        </div>
+        <div>
+          <div class="mono" style="color: var(--sky);" id="computeCapReadout">Compute: 0.85% / 20.0% ceiling</div>
+          <div class="traj-stat" id="flightStatus">Telemetry nominal · Vault sealed</div>
+        </div>
+      </div>
+
+      <div class="traj-chart-box">
+        <svg class="traj-svg" viewBox="0 0 900 120" preserveAspectRatio="none" aria-hidden="true">
+          <line x1="0" y1="24" x2="900" y2="24" stroke="var(--line)" stroke-width="1" stroke-dasharray="4 4" />
+          <line x1="0" y1="60" x2="900" y2="60" stroke="var(--line)" stroke-width="1" />
+          <line x1="0" y1="96" x2="900" y2="96" stroke="var(--line)" stroke-width="1" stroke-dasharray="4 4" />
+          <polyline fill="none" stroke="var(--amber)" stroke-width="2" points="25,84 195,52 375,38 555,22 725,28 875,18" />
+          <polyline fill="none" stroke="var(--sky)" stroke-width="1.5" stroke-dasharray="3 3" points="25,92 195,78 375,72 555,66 725,62 875,58" />
+          <circle cx="25" cy="84" r="4" fill="var(--amber)" />
+          <circle cx="195" cy="52" r="5" fill="var(--amber)" stroke="var(--ink)" stroke-width="2" />
+          <circle cx="375" cy="38" r="4" fill="var(--amber)" />
+          <circle cx="555" cy="22" r="4" fill="var(--sky)" />
+          <circle cx="725" cy="28" r="4" fill="var(--mint)" />
+          <circle cx="875" cy="18" r="5" fill="var(--mint)" />
+        </svg>
+        <div class="waypoint-bar" id="waypointBar">
+          <button type="button" class="wp-btn" data-wp="0">01 Attract 94%</button>
+          <button type="button" class="wp-btn active" data-wp="1">02 Sell 82%</button>
+          <button type="button" class="wp-btn" data-wp="2">03 Deliver 97%</button>
+          <button type="button" class="wp-btn" data-wp="3">04 Collect 99%</button>
+          <button type="button" class="wp-btn" data-wp="4">05 Keep 96%</button>
+          <button type="button" class="wp-btn" data-wp="5">06 Village 3D</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ROW 4: 3-COLUMN AVIONICS DECK -->
+    <main class="lower-deck">
+      <!-- COL 1: PHYSICAL ARMING TOGGLES (ONE-WAY DOORS) -->
+      <section class="col-pane" aria-label="One-way door arming queue">
+        <div class="sec-head">
+          <h2 class="sec-title">One-Way Door Switchboard</h2>
+          <span class="sec-count" id="queueCount">4 pending</span>
+        </div>
+        <div id="armBoard"></div>
+      </section>
+
+      <!-- COL 2: 17-DEPT MATRIX + 6-RUNG COMPUTE LADDER -->
+      <section class="col-pane" aria-label="17 departments and compute allocation">
+        <div class="sec-head">
+          <h2 class="sec-title">17 Department Avionics</h2>
+          <span class="sec-count" id="deptSelOut">SLS 82% Ask First</span>
+        </div>
+        <div class="dept-table" id="deptTable"></div>
+        <div class="sec-head" style="margin-top: var(--space-2);">
+          <h2 class="sec-title">6-Rung Compute Cost Ladder</h2>
+          <span class="sec-count">$0.038 / loop</span>
+        </div>
+        <div id="rungList"></div>
+      </section>
+
+      <!-- COL 3: FLIGHT RECORDER + VILLAGE + TODAY -->
+      <section class="col-pane" aria-label="Flight recorder ledger and signals">
+        <div class="sec-head">
+          <h2 class="sec-title">Autopilot Flight Recorder</h2>
+          <button type="button" class="btn-avionics" id="undoBtn">Undo Reversible</button>
+        </div>
+        <div id="recorderList"></div>
+        <div class="village-banner">
+          <span id="villageStatus">Edge Goa Courtyard 3D: DesignCraft (94.2), Nova Copy, Apex Labs +$3.5k settled</span>
+          <button type="button" class="btn-avionics sky" id="stepVillageBtn">Ping Village</button>
+        </div>
+        <div class="sec-head">
+          <h2 class="sec-title">Today &amp; Overnight Signals</h2>
+          <span class="sec-count">2 active</span>
+        </div>
+        <div class="rec-item">
+          <label><input type="checkbox" id="fchk1" /> 16:30 Enterprise Walkthrough (OmniCorp)</label>
+          <span class="mono" style="color: var(--amber);">4x views</span>
+        </div>
+        <div class="rec-item">
+          <label><input type="checkbox" id="fchk2" /> 18:00 Weekly CFO Sign-off (Marcus Vance)</label>
+          <span class="mono">Pro Desk</span>
+        </div>
+      </section>
+    </main>
+
+    <!-- ROW 5: FOOTER -->
+    <footer class="status-bar">
+      <span id="footLeft">AUTOPILOT: 74% Auto | 18% Tell | 8% Tap</span>
+      <span id="footRight">Company Zero Flight Telemetry | 0 keys exposed</span>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const ORGS = {
+        zero: { name: 'Company Zero', rev: 48250, profit: 33180, churn: 1.8, loops: 184, pipe: '$124.8k', morpheus: '96.8', computeUsd: 412.40 },
+        apex: { name: 'Apex Media', rev: 81400, profit: 58600, churn: 1.2, loops: 412, pipe: '$212.0k', morpheus: '97.9', computeUsd: 620.10 }
+      };
+
+      const WAYPOINTS = [
+        'Waypoint 01 Attract: Inbound growth running 94% autonomous at 32.4% win rate.',
+        'Waypoint 02 Sell: OmniCorp Global ($18,000 ARR) reopened pricing slide 4x overnight.',
+        'Waypoint 03 Deliver: Product & Ops running 97.4% OTIF SLA across 5 active pods.',
+        'Waypoint 04 Collect: Stripe 12d DSO ledger matched cleanly ($3,500 wire settled).',
+        'Waypoint 05 Keep: Customer CX holding 1.8% churn and 96 health score.',
+        'Waypoint 06 Village 3D: Edge City Goa courtyard active with 3 vetted AP2 offers.'
+      ];
+
+      const DEPTS = [
+        ['SLS Sales', '82%', 'Ask First | OmniCorp'],
+        ['FIN Finance', '98%', 'Trusted | 68.8% margin'],
+        ['OPS Delivery', '97%', 'Trusted | 97.4% OTIF'],
+        ['BIL Billing', '99%', 'Trusted | 12d DSO'],
+        ['TAX Vault', '96%', 'Trusted | Form 1120'],
+        ['LGL Legal', '91%', 'Ask First | MSA v4.2'],
+        ['CSX Support', '96%', 'Trusted | 1.8% churn'],
+        ['MKT Growth', '94%', 'Trusted | 32.4% win'],
+        ['PRD Tech', '98%', 'Trusted | 0 Sev-1'],
+        ['CNT Media', '99%', 'Trusted | 99% brand'],
+        ['PPL People', '92%', 'Trusted | 4 FTE pods'],
+        ['ADM Sec', '100%', 'Trusted | 0 exposed'],
+        ['STR Brain', '97%', 'Brain | Morpheus 96.8'],
+        ['RES Intel', '94%', 'Trusted | Pricing sim'],
+        ['PRX Press', '95%', 'Trusted | 4.9 rating'],
+        ['VLG Goa 3D', '94%', 'Ask First | 3 AP2 deals'],
+        ['CPA Sign', '95%', 'Pro | Marcus Vance']
+      ];
+
+      const RUNGS = [
+        ['R1 Delete step', 0, '$0.00', true],
+        ['R2 Deterministic rules', 45.2, '$0.00', true],
+        ['R3 Memory lookup', 15.4, '$0.12', false],
+        ['R4 Small models', 25.1, '$2.80', false],
+        ['R5 Mid open models', 10.1, '$6.10', false],
+        ['R6 Frontier models', 4.2, '$9.38', false]
+      ];
+
+      const state = {
+        org: 'zero',
+        rev: 48250,
+        profit: 33180,
+        churn: 1.8,
+        loops: 184,
+        computeUsd: 412.40,
+        courtyard3D: true,
+        deptIdx: 0,
+        nextId: 89423,
+        queue: [
+          { id: 'q1', title: 'Enterprise MSA v4.2: OmniCorp Global', detail: '$18,000 ARR | David Mille', risk: true, armed: false, rev: 1800, profit: 1250 },
+          { id: 'q2', title: 'H100 Reserve Extension: FastCloud', detail: '$4,200/mo | 90d curve clean', risk: true, armed: false, rev: 0, profit: -420 },
+          { id: 'q3', title: 'DesignCraft Studio AP2 Video Contract', detail: '$1,800/mo | 94.2 Village score', risk: false, armed: false, rev: 900, profit: 610 },
+          { id: 'q4', title: 'Publish Q4 +10% Pricing Tier Update', detail: '+6.2% forecast | 60d sim clean', risk: false, armed: false, rev: 2100, profit: 1750 }
+        ],
+        log: [
+          { id: '#89422', text: 'omnicorp.signal() -> 4x views (82% conf)', undo: false },
+          { id: '#89421', text: 'stripe.wire(#1092) -> +$3,500 settled', undo: true, rev: 3500, profit: 2400 },
+          { id: '#89420', text: 'router.cascade() -> Rung 2 ($0.00)', undo: false }
+        ]
+      };
+
+      const $ = (id) => document.getElementById(id);
+
+      function render() {
+        const margin = ((state.profit / Math.max(1, state.rev)) * 100).toFixed(1);
+        const compPct = ((state.computeUsd / Math.max(1, state.rev)) * 100).toFixed(2);
+        const orgData = ORGS[state.org];
+
+        $('valRev').textContent = '$' + Math.round(state.rev).toLocaleString('en-US');
+        $('valProfit').textContent = '$' + Math.round(state.profit).toLocaleString('en-US');
+        $('valMargin').textContent = `${margin}% margin`;
+        $('valLoops').textContent = String(state.loops);
+        $('valChurn').textContent = `${state.churn.toFixed(1)}%`;
+        $('valPipe').textContent = `Pipe ${orgData.pipe}`;
+        $('morphVal').textContent = orgData.morpheus;
+        $('computeCapReadout').textContent = `Compute: ${compPct}% / 20.0% ceiling`;
+
+        $('queueCount').textContent = `${state.queue.length} pending`;
+        $('armBoard').innerHTML = state.queue.length ? state.queue.map((q) => {
+          const btnText = q.risk && !q.armed ? 'Arm Lock' : (q.armed ? 'Execute' : 'Approve');
+          const tagCls = q.risk ? 'arm-tag' : 'arm-tag safe';
+          return `
+            <div class="arm-row">
+              <div>
+                <div class="arm-title"><span class="${tagCls}">${q.risk ? 'One-Way' : 'Reversible'}</span>${q.title}</div>
+                <div class="arm-meta">${q.detail}</div>
+              </div>
+              <div class="switch-controls">
+                <button type="button" class="btn-avionics ${q.armed ? 'danger' : 'amber'}" data-act="app" data-id="${q.id}">${btnText}</button>
+                <button type="button" class="btn-avionics" data-act="rej" data-id="${q.id}">Hold</button>
+              </div>
+            </div>
+          `;
+        }).join('') : '<div class="arm-meta" style="color: var(--mint);">All One-Way Doors cleared cleanly.</div>';
+
+        $('deptTable').innerHTML = DEPTS.map((d, i) => `
+          <button type="button" class="dept-item ${i === state.deptIdx ? 'active' : ''}" data-dept="${i}">
+            <span>${d[0]}</span>
+            <span class="mono">${d[1]}</span>
+          </button>
+        `).join('');
+        $('deptSelOut').textContent = `${DEPTS[state.deptIdx][0]} ${DEPTS[state.deptIdx][2]}`;
+
+        $('rungList').innerHTML = RUNGS.map((r) => `
+          <div class="rung-strip">
+            <span>${r[0]}</span>
+            <div class="rung-bar"><div class="rung-fill ${r[3] ? 'zero' : ''}" style="transform: scaleX(${Math.max(0.04, r[1] / 50)})"></div></div>
+            <span class="mono" style="text-align: right;">${r[2]}</span>
+          </div>
+        `).join('');
+
+        $('recorderList').innerHTML = state.log.slice(0, 5).map((l) => `
+          <div class="rec-item">
+            <span class="rec-msg"><span class="mono" style="color: var(--amber);">${l.id}</span> ${l.text}</span>
+            <span class="mono" style="color: var(--ink-3);">${l.undo ? 'Undo' : 'Sealed'}</span>
+          </div>
+        `).join('');
+        $('undoBtn').disabled = !state.log.some((l) => l.undo);
+      }
+
+      function addRecord(text, rev = 0, profit = 0, undo = true) {
+        state.log.unshift({ id: '#' + (state.nextId++), text, rev, profit, undo });
+      }
+
+      function runMission(kind) {
+        if (kind === 'sales') {
+          state.rev += 2400; state.profit += 1650; state.loops += 4;
+          addRecord('mission.sales_sprint() -> +$2,400 rev (+4 loops)', 2400, 1650, true);
+          $('flightStatus').textContent = 'Sales Sprint executed (+$2,400 MTD)';
+        } else if (kind === 'stripe') {
+          state.rev += 1800; state.profit += 1480; state.loops += 3;
+          addRecord('stripe.reconcile() -> +$1,800 settled (+3 loops)', 1800, 1480, true);
+          $('flightStatus').textContent = 'Stripe reconciliation settled (+$1,800)';
+        } else if (kind === 'vault') {
+          state.rev += 620; state.profit += 620; state.churn = Math.max(0.8, Number((state.churn - 0.1).toFixed(1))); state.loops += 2;
+          addRecord('vault.audit() -> +$620 recovered | Churn -0.1%', 620, 620, true);
+          $('flightStatus').textContent = 'Vault tax audit saved +$620';
+        }
+        render();
+      }
+
+      document.querySelectorAll('[data-mission]').forEach((b) => {
+        b.addEventListener('click', () => runMission(b.dataset.mission));
+      });
+
+      $('waypointBar').addEventListener('click', (ev) => {
+        const btn = ev.target.closest('[data-wp]');
+        if (!btn) return;
+        const idx = Number(btn.dataset.wp);
+        document.querySelectorAll('.wp-btn').forEach((w) => w.classList.toggle('active', w === btn));
+        $('wpSummary').textContent = WAYPOINTS[idx];
+      });
+
+      $('armBoard').addEventListener('click', (ev) => {
+        const btn = ev.target.closest('[data-act]');
+        if (!btn) return;
+        const idx = state.queue.findIndex((x) => x.id === btn.dataset.id);
+        if (idx === -1) return;
+        const q = state.queue[idx];
+        if (btn.dataset.act === 'app') {
+          if (q.risk && !q.armed) {
+            q.armed = true;
+            $('flightStatus').textContent = `Armed safety lock on ${q.title}. Click Execute.`;
+            render();
+            return;
+          }
+          state.rev += q.rev;
+          state.profit += q.profit;
+          state.loops += 1;
+          addRecord(`founder.execute(${q.id}) -> ${q.title}`, q.rev, q.profit, false);
+          state.queue.splice(idx, 1);
+          $('flightStatus').textContent = `Executed: ${q.title}`;
+        } else {
+          addRecord(`founder.hold(${q.id}) -> Held ${q.title}`, 0, 0, false);
+          state.queue.splice(idx, 1);
+          $('flightStatus').textContent = `Held: ${q.title}`;
+        }
+        render();
+      });
+
+      $('deptTable').addEventListener('click', (ev) => {
+        const btn = ev.target.closest('[data-dept]');
+        if (!btn) return;
+        state.deptIdx = Number(btn.dataset.dept);
+        render();
+      });
+
+      $('undoBtn').addEventListener('click', () => {
+        const idx = state.log.findIndex((x) => x.undo);
+        if (idx === -1) return;
+        const [item] = state.log.splice(idx, 1);
+        state.rev = Math.max(0, state.rev - (item.rev || 0));
+        state.profit = Math.max(0, state.profit - (item.profit || 0));
+        state.loops = Math.max(0, state.loops - 1);
+        $('flightStatus').textContent = `Reverted ${item.id}`;
+        render();
+      });
+
+      $('bizSelect').addEventListener('change', (ev) => {
+        state.org = ev.target.value;
+        const o = ORGS[state.org];
+        state.rev = o.rev; state.profit = o.profit; state.churn = o.churn; state.loops = o.loops; state.computeUsd = o.computeUsd;
+        addRecord(`flight.switch("${o.name}") -> Telemetry synced`, 0, 0, false);
+        render();
+      });
+
+      $('villageBtn').addEventListener('click', () => {
+        state.courtyard3D = !state.courtyard3D;
+        $('villageBtn').textContent = state.courtyard3D ? 'Courtyard 3D: On' : 'Village Agent Mode';
+        $('villageStatus').textContent = state.courtyard3D
+          ? 'Edge Goa Courtyard 3D: DesignCraft (94.2), Nova Copy, Apex Labs +$3.5k settled'
+          : 'Village Agent Dispatch: Soliciting 3 AP2 offers inside Goa courtyard';
+      });
+
+      $('stepVillageBtn').addEventListener('click', () => {
+        addRecord('village.ping() -> Requested AP2 thumbnail sprint offer', 0, 0, false);
+        $('flightStatus').textContent = 'Agent dispatched to Edge City Goa Courtyard';
+        render();
+      });
+
+      $('briefBtn').addEventListener('click', () => {
+        $('flightStatus').textContent = 'Voice Brief: 184 loops closed, $33.2k profit, OmniCorp awaiting MSA.';
+        try {
+          const ctx = new (window.AudioContext || window.webkitAudioContext)();
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.frequency.value = 523.25;
+          gain.gain.setValueAtTime(0.03, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.25);
+          osc.connect(gain); gain.connect(ctx.destination);
+          osc.start(); osc.stop(ctx.currentTime + 0.26);
+        } catch (_) {}
+      });
+
+      $('cmdForm').addEventListener('submit', (ev) => {
+        ev.preventDefault();
+        const v = $('cmdInput').value.trim().toLowerCase();
+        if (!v) return;
+        if (v.includes('sale')) runMission('sales');
+        else if (v.includes('stripe')) runMission('stripe');
+        else if (v.includes('vault') || v.includes('tax')) runMission('vault');
+        else if (v.includes('village')) $('stepVillageBtn').click();
+        else if (v.startsWith('approve') && state.queue[0]) {
+          state.queue[0].armed = true;
+          const q = state.queue.shift();
+          state.rev += q.rev; state.profit += q.profit; state.loops += 1;
+          addRecord(`cmd.approve() -> ${q.title}`, q.rev, q.profit, false);
+          render();
+        }
+        $('cmdInput').value = '';
+      });
+
+      function tickClock() {
+        const now = new Date();
+        $('utcNow').textContent = now.toISOString().slice(11, 19);
+        const goa = new Date(now.getTime() + 19800000);
+        $('goaNow').textContent = goa.toISOString().slice(11, 19);
+      }
+
+      render();
+      tickClock();
+      setInterval(tickClock, 1000);
+    })();
+  </script>
+</body>
+</html>
