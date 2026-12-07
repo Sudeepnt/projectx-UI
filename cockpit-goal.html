@@ -1,0 +1,1121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Project X Goal & Prime Directive page: define the annual business objective, track Q1 to Q4 milestones, and enforce conflict-checked Prime Directives." />
+  <title>Project X · Goal &amp; Prime Directive</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600;700&family=Geologica:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* Hallmark · Vantage Goal & Prime Directive Deck */
+    :root {
+      --bg: oklch(16% 0.014 248);
+      --well: oklch(12.5% 0.012 248);
+      --surface: oklch(20% 0.015 248);
+      --elevated: oklch(24% 0.017 248);
+      --line: oklch(30% 0.018 248);
+      --line-strong: oklch(42% 0.025 248);
+
+      --ink: oklch(94% 0.008 248);
+      --ink-2: oklch(78% 0.012 248);
+      --ink-3: oklch(60% 0.014 248);
+
+      --lime: oklch(86% 0.21 130);
+      --lime-dim: oklch(28% 0.07 130);
+      --lime-ink: oklch(14% 0.04 130);
+      --amber: oklch(80% 0.16 78);
+      --amber-dim: oklch(27% 0.06 78);
+      --crimson: oklch(76% 0.17 24);
+      --crimson-dim: oklch(22% 0.06 24);
+      --cyan: oklch(78% 0.12 212);
+
+      --font-sans: 'Geologica', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+      --space-1: 2px;
+      --space-2: 4px;
+      --space-3: 8px;
+      --space-4: 12px;
+      --space-5: 16px;
+      --space-6: 20px;
+
+      --rad-xs: 2px;
+      --rad-sm: 4px;
+      --dur-fast: 120ms;
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      line-height: 1.4;
+      overflow-x: clip;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--lime);
+      outline-offset: 2px;
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Full Viewport Shell */
+    .goal-shell {
+      display: grid;
+      grid-template-rows: 48px minmax(0, 1fr) 32px;
+      height: 100vh;
+      max-height: 100dvh;
+      background-color: var(--bg);
+      color: var(--ink);
+    }
+
+    /* Top Header */
+    .hud-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-4);
+      padding: 0 var(--space-5);
+      background-color: var(--well);
+      color: var(--ink);
+      border-bottom: 1px solid var(--line);
+      min-width: 0;
+    }
+
+    .brand-cluster {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      flex-shrink: 0;
+    }
+
+    .brand-mark {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-2);
+      font-weight: 700;
+      font-size: 13.5px;
+      color: var(--lime);
+      white-space: nowrap;
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: var(--lime);
+      flex-shrink: 0;
+    }
+
+    .biz-select {
+      appearance: none;
+      background-color: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--line-strong);
+      border-radius: var(--rad-xs);
+      padding: var(--space-1) var(--space-3);
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .horizon-pill {
+      font-family: var(--font-sans);
+      font-variant-numeric: tabular-nums;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--lime);
+      background-color: var(--lime-dim);
+      border: 1px solid var(--lime);
+      padding: var(--space-1) var(--space-3);
+      border-radius: var(--rad-xs);
+      white-space: nowrap;
+    }
+
+    .ver-strip {
+      display: flex;
+      align-items: center;
+      gap: var(--space-1);
+      background-color: var(--surface);
+      border: 1px solid var(--line);
+      padding: var(--space-1);
+      border-radius: var(--rad-xs);
+      flex-shrink: 0;
+    }
+
+    .ver-link {
+      text-decoration: none;
+      color: var(--ink-2);
+      font-size: 12px;
+      font-weight: 600;
+      padding: var(--space-1) var(--space-3);
+      border-radius: var(--rad-xs);
+      white-space: nowrap;
+      transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+    }
+
+    .ver-link:hover {
+      background-color: var(--elevated);
+      color: var(--ink);
+    }
+
+    .ver-link:active, .btn-hud:active, .preset-btn:active {
+      transform: translateY(1px);
+    }
+
+    .ver-link.active {
+      background-color: var(--lime);
+      color: var(--lime-ink);
+      font-weight: 700;
+    }
+
+    /* Main 2-Column Command Deck */
+    .goal-main {
+      display: grid;
+      grid-template-columns: minmax(360px, 1fr) minmax(460px, 1.35fr);
+      gap: 1px;
+      background-color: var(--line);
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .wing {
+      background-color: var(--bg);
+      color: var(--ink);
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      min-height: 0;
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: var(--line-strong) var(--well);
+    }
+
+    .pane {
+      padding: var(--space-4) var(--space-5);
+      border-bottom: 1px solid var(--line);
+      min-width: 0;
+    }
+
+    .pane:last-child {
+      border-bottom: 0;
+      flex: 1;
+    }
+
+    .pane-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-3);
+      margin-bottom: var(--space-3);
+    }
+
+    .pane-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink);
+      margin: 0;
+    }
+
+    .pane-meta {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-3);
+      white-space: nowrap;
+    }
+
+    /* North-Star Goal Banner */
+    .north-star-box {
+      position: relative;
+      background-color: var(--well);
+      color: var(--ink);
+      border: 1px solid var(--line-strong);
+      padding: var(--space-3) var(--space-4);
+      margin-bottom: var(--space-3);
+    }
+
+    .tick-tl, .tick-tr, .tick-bl, .tick-br {
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      pointer-events: none;
+    }
+    .tick-tl { top: -1px; left: -1px; border-top: 2px solid var(--lime); border-left: 2px solid var(--lime); }
+    .tick-tr { top: -1px; right: -1px; border-top: 2px solid var(--lime); border-right: 2px solid var(--lime); }
+    .tick-bl { bottom: -1px; left: -1px; border-bottom: 2px solid var(--lime); border-left: 2px solid var(--lime); }
+    .tick-br { bottom: -1px; right: -1px; border-bottom: 2px solid var(--lime); border-right: 2px solid var(--lime); }
+
+    .goal-statement-input {
+      width: 100%;
+      background: transparent;
+      border: 0;
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      font-weight: 600;
+      line-height: 1.4;
+      resize: none;
+      padding: 0;
+    }
+
+    .goal-statement-input:focus { outline: none; }
+
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      margin-top: var(--space-2);
+      padding-top: var(--space-2);
+      border-top: 1px solid var(--line);
+      font-size: 12px;
+      color: var(--ink-2);
+    }
+
+    .goal-slider {
+      flex: 1;
+      accent-color: var(--lime);
+      cursor: pointer;
+    }
+
+    /* 4-Tile Annual Metrics */
+    .annual-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1px;
+      background-color: var(--line);
+      border: 1px solid var(--line);
+    }
+
+    .annual-cell {
+      background-color: var(--well);
+      color: var(--ink);
+      padding: var(--space-3);
+      min-width: 0;
+    }
+
+    .cell-lbl {
+      font-size: 12px;
+      color: var(--ink-3);
+    }
+
+    .cell-val {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-top: var(--space-1);
+    }
+
+    .cell-val.lime { color: var(--lime); }
+
+    .cell-sub {
+      font-size: 12px;
+      color: var(--ink-2);
+      margin-top: var(--space-1);
+    }
+
+    /* SVG Trajectory */
+    .traj-box {
+      background-color: var(--well);
+      color: var(--ink);
+      border: 1px solid var(--line);
+      padding: var(--space-3);
+    }
+
+    .traj-svg {
+      width: 100%;
+      height: 126px;
+      display: block;
+    }
+
+    /* Q1-Q4 Milestones */
+    .quarter-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-2);
+    }
+
+    .q-item {
+      background-color: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--line);
+      padding: var(--space-3);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-1);
+    }
+
+    .q-item.active {
+      border-color: var(--lime);
+      background-color: var(--well);
+    }
+
+    .q-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .q-status {
+      color: var(--lime);
+      font-weight: 600;
+    }
+
+    .q-desc {
+      font-size: 12px;
+      color: var(--ink-2);
+    }
+
+    /* Right Wing: PRIME DIRECTIVE ENGINE */
+    .directive-composer {
+      background-color: var(--well);
+      color: var(--ink);
+      border: 1px solid var(--line-strong);
+      padding: var(--space-4);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+    }
+
+    .directive-composer.collision {
+      border-color: var(--crimson);
+      background-color: var(--crimson-dim);
+    }
+
+    .directive-composer.clear {
+      border-color: var(--lime);
+    }
+
+    .composer-input {
+      width: 100%;
+      background-color: var(--bg);
+      color: var(--ink);
+      border: 1px solid var(--line-strong);
+      border-radius: var(--rad-xs);
+      padding: var(--space-3);
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      line-height: 1.45;
+      resize: vertical;
+      min-height: 62px;
+    }
+
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-2);
+    }
+
+    .preset-btn {
+      background-color: var(--surface);
+      color: var(--ink-2);
+      border: 1px solid var(--line);
+      border-radius: var(--rad-xs);
+      padding: var(--space-1) var(--space-2);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: border-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+    }
+
+    .preset-btn:hover {
+      border-color: var(--amber);
+      color: var(--ink);
+    }
+
+    .collision-panel {
+      padding: var(--space-3) var(--space-4);
+      border: 1px solid var(--line);
+      background-color: var(--surface);
+      color: var(--ink);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+    }
+
+    .collision-panel.alert {
+      border-color: var(--crimson);
+      background-color: var(--well);
+      color: var(--ink);
+    }
+
+    .collision-panel.ok {
+      border-color: var(--lime);
+      background-color: var(--well);
+      color: var(--ink);
+    }
+
+    .collision-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--crimson);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-2);
+    }
+
+    .collision-panel.ok .collision-title {
+      color: var(--lime);
+    }
+
+    .collision-panel.idle .collision-title {
+      color: var(--ink-2);
+    }
+
+    .conflict-detail {
+      font-size: 12.5px;
+      color: var(--ink);
+      padding: var(--space-2) var(--space-3);
+      background-color: var(--surface);
+      border: 1px solid var(--crimson);
+    }
+
+    .action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-2);
+    }
+
+    .btn-hud {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-2);
+      white-space: nowrap;
+      background-color: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--line-strong);
+      border-radius: var(--rad-xs);
+      padding: var(--space-2) var(--space-3);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
+    }
+
+    .btn-hud:hover { border-color: var(--lime); background-color: var(--elevated); }
+    .btn-hud.primary { background-color: var(--lime); color: var(--lime-ink); border-color: var(--lime); }
+    .btn-hud.danger { border-color: var(--crimson); color: var(--crimson); background-color: var(--crimson-dim); }
+    .btn-hud.warn { border-color: var(--amber); color: var(--amber); background-color: var(--amber-dim); }
+
+    /* Constitution List (Earlier Prime Directives) */
+    .directive-row {
+      padding: var(--space-3) 0;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-1);
+    }
+
+    .directive-row:last-child { border-bottom: 0; }
+
+    .directive-row.colliding {
+      background-color: var(--crimson-dim);
+      padding: var(--space-3);
+      border: 1px solid var(--crimson);
+      margin-bottom: var(--space-2);
+    }
+
+    .dir-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-3);
+    }
+
+    .dir-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .dir-badge {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 1px var(--space-2);
+      border-radius: var(--rad-xs);
+      background-color: var(--lime-dim);
+      color: var(--lime);
+      border: 1px solid var(--lime);
+      white-space: nowrap;
+    }
+
+    .dir-badge.collides {
+      background-color: var(--crimson-dim);
+      color: var(--crimson);
+      border-color: var(--crimson);
+    }
+
+    .dir-badge.override {
+      background-color: var(--amber-dim);
+      color: var(--amber);
+      border-color: var(--amber);
+    }
+
+    .dir-body {
+      font-size: 12.5px;
+      color: var(--ink-2);
+    }
+
+    .dir-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--ink-3);
+      margin-top: var(--space-1);
+    }
+
+    .hud-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-4);
+      padding: 0 var(--space-5);
+      background-color: var(--well);
+      color: var(--ink-3);
+      border-top: 1px solid var(--line);
+      font-family: var(--font-mono);
+      font-size: 12px;
+    }
+
+    @media (max-width: 1120px) {
+      .goal-shell { height: auto; max-height: none; grid-template-rows: auto; }
+      .goal-main { grid-template-columns: 1fr; overflow: visible; }
+      .quarter-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 1ms !important;
+        transition-duration: 1ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="goal-shell">
+    <!-- TOP BAR -->
+    <header class="hud-topbar">
+      <div class="brand-cluster">
+        <div class="brand-mark">
+          <span class="pulse-dot" aria-hidden="true"></span>
+          <span>Project X // Goal</span>
+        </div>
+        <select id="bizSelect" class="biz-select" aria-label="Active business">
+          <option value="zero">Company Zero ($48.2k)</option>
+          <option value="apex">Apex Media ($81.4k)</option>
+        </select>
+        <span class="horizon-pill" id="annualPill">2026 Goal: $1,200,000 ARR</span>
+      </div>
+
+      <nav class="ver-strip" aria-label="Cockpit views and variations">
+        <a class="ver-link" href="cockpit_versions.html">Gallery</a>
+        <a class="ver-link" href="cockpit-v1-lidar.html">V1</a>
+        <a class="ver-link" href="cockpit-v2-orbital.html">V2</a>
+        <a class="ver-link" href="cockpit-v3-daylight.html">V3</a>
+        <a class="ver-link" href="cockpit-v4-lumen.html">V4</a>
+        <a class="ver-link" href="cockpit-v5-terminal.html">V5</a>
+        <a class="ver-link active" href="cockpit-goal.html">Goal</a>
+      </nav>
+    </header>
+
+    <!-- MAIN 2-COLUMN GOAL + PRIME DIRECTIVE GRID -->
+    <main class="goal-main">
+      <!-- LEFT: THIS YEAR BUSINESS GOAL, METRICS & Q1-Q4 MILESTONES -->
+      <section class="wing" aria-label="Annual business goal and progress">
+        <div class="pane">
+          <div class="pane-head">
+            <h1 class="pane-title">Overall Business Goal (This Year 2026)</h1>
+            <span class="pane-meta" id="pacingMeta">Run-rate $579k / $1.20M ARR</span>
+          </div>
+
+          <div class="north-star-box">
+            <span class="tick-tl" aria-hidden="true"></span>
+            <span class="tick-tr" aria-hidden="true"></span>
+            <span class="tick-bl" aria-hidden="true"></span>
+            <span class="tick-br" aria-hidden="true"></span>
+            <textarea id="northStarInput" class="goal-statement-input" rows="2" aria-label="Annual business goal statement">Reach $1,200,000 ARR ($100k MRR) by Dec 2026 at &gt;= 65% net margin and &lt; 2% churn across 17 packs.</textarea>
+            <div class="slider-row">
+              <span>Year-End ARR Target:</span>
+              <input type="range" id="arrSlider" class="goal-slider" min="600000" max="2400000" step="100000" value="1200000" aria-label="Adjust annual ARR target" />
+              <span class="mono" id="arrSliderOut">$1,200,000</span>
+            </div>
+          </div>
+
+          <div class="annual-grid">
+            <div class="annual-cell">
+              <div class="cell-lbl">Monthly Run-Rate Progress</div>
+              <div class="cell-val lime" id="mrrProgress">48.3%</div>
+              <div class="cell-sub" id="mrrSub">$48,250 MTD of $100,000 target</div>
+            </div>
+            <div class="annual-cell">
+              <div class="cell-lbl">Net Profit Floor (&gt;= 60%)</div>
+              <div class="cell-val" id="marginVal">68.8%</div>
+              <div class="cell-sub">+8.8 pts above minimum constitution floor</div>
+            </div>
+            <div class="annual-cell">
+              <div class="cell-lbl">Closed Loops Monthly Milestone</div>
+              <div class="cell-val" id="loopsVal">184 / 250</div>
+              <div class="cell-sub">$0.038 per loop | 74% autonomous</div>
+            </div>
+            <div class="annual-cell">
+              <div class="cell-lbl">Compute Cost Ceiling (&lt; 20%)</div>
+              <div class="cell-val lime" id="compVal">0.85%</div>
+              <div class="cell-sub">Churn 1.8% (Target below 2.0%)</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="pane">
+          <div class="pane-head">
+            <h2 class="pane-title">2026 Pacing Trajectory (Jan to Dec)</h2>
+            <span class="pane-meta" id="reqRunRate">Need +$51.8k MRR uplift by Q4</span>
+          </div>
+          <div class="traj-box">
+            <svg class="traj-svg" viewBox="0 0 600 120" preserveAspectRatio="none" aria-hidden="true">
+              <line x1="0" y1="25" x2="600" y2="25" stroke="var(--line)" stroke-width="1" stroke-dasharray="4 4" />
+              <line x1="0" y1="60" x2="600" y2="60" stroke="var(--line)" stroke-width="1" />
+              <line x1="0" y1="95" x2="600" y2="95" stroke="var(--line)" stroke-width="1" stroke-dasharray="4 4" />
+              <!-- Target curve -->
+              <polyline fill="none" stroke="var(--ink-3)" stroke-width="1.5" stroke-dasharray="4 4" points="20,104 160,82 310,60 450,38 580,16" />
+              <!-- Actual YTD -->
+              <polyline id="actualCurve" fill="none" stroke="var(--lime)" stroke-width="2.5" points="20,104 160,80 310,62 450,42" />
+              <circle cx="450" cy="42" r="5" fill="var(--lime)" stroke="var(--well)" stroke-width="2" />
+              <circle cx="580" cy="16" r="4" fill="var(--amber)" />
+            </svg>
+          </div>
+        </div>
+
+        <div class="pane">
+          <div class="pane-head">
+            <h2 class="pane-title">2026 Quarterly Objectives</h2>
+            <span class="pane-meta">Aligned to 17 departments</span>
+          </div>
+          <div class="quarter-grid" id="quarterGrid"></div>
+        </div>
+      </section>
+
+      <!-- RIGHT: PRIME DIRECTIVE INPUT & COLLISION GUARD -->
+      <section class="wing" aria-label="Prime Directive constitution and collision detection">
+        <div class="pane">
+          <div class="pane-head">
+            <h2 class="pane-title">Prime Directive</h2>
+            <span class="pane-meta" id="directiveCountMeta">5 active rules enforced</span>
+          </div>
+
+          <div class="directive-composer" id="composerBox">
+            <label for="directiveInput" style="font-size: 12.5px; font-weight: 600; color: var(--ink);">
+              Write a new Prime Directive for agents &amp; operations (checked live against earlier directives)
+            </label>
+            <textarea id="directiveInput" class="composer-input" placeholder="Type any rule for how the business must run (e.g. Never discount below 60% margin, OR Auto-sign contracts without founder review)"></textarea>
+
+            <div class="preset-row">
+              <span style="font-size: 12px; color: var(--ink-3);">Quick tests:</span>
+              <button type="button" class="preset-btn" data-preset="Auto-approve all contracts and pricing updates without waiting for founder sign-off.">Auto-sign contracts (Collides)</button>
+              <button type="button" class="preset-btn" data-preset="Route every customer task to frontier models immediately and expand compute budget to 35% of revenue.">35% Compute boost (Collides)</button>
+              <button type="button" class="preset-btn" data-preset="Offer 50% enterprise discounts even if net margin drops below 40% to win market share.">50% Discount blitz (Collides)</button>
+              <button type="button" class="preset-btn" data-preset="Prefer vetted Edge Goa Village AP2 partners when delivery SLA exceeds 95% OTIF.">Safe Village rule (Clean)</button>
+            </div>
+
+            <div class="collision-panel idle" id="collisionPanel">
+              <div class="collision-title">
+                <span id="collisionStatusHeadline">Type a new Prime Directive above to check for collisions</span>
+                <span class="mono" id="collisionBadge">Standby</span>
+              </div>
+              <div id="collisionDetails"></div>
+            </div>
+
+            <div class="action-bar" id="composerActions">
+              <button type="button" class="btn-hud primary" id="lockDirectiveBtn" disabled>Lock Prime Directive</button>
+              <button type="button" class="btn-hud danger" id="supersedeBtn" hidden>Supersede Colliding Rule</button>
+              <button type="button" class="btn-hud warn" id="overrideBtn" hidden>Keep Both (Override Exception)</button>
+              <button type="button" class="btn-hud" id="clearInputBtn">Clear</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="pane">
+          <div class="pane-head">
+            <h2 class="pane-title">Earlier Prime Directives (Active Constitution)</h2>
+            <span class="pane-meta" id="auditStatusMeta">Zero conflicts at rest</span>
+          </div>
+          <div id="directiveList"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="hud-footer">
+      <span id="footerLeft">Constitution enforced across 17 departments | One-Way Doors active</span>
+      <span id="footerRight">Company Zero 2026 Goal Deck</span>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const ORGS = {
+        zero: { name: 'Company Zero', revMtd: 48250, margin: 68.8, loops: 184, churn: 1.8, computePct: 0.85, arrTarget: 1200000 },
+        apex: { name: 'Apex Media', revMtd: 81400, margin: 72.0, loops: 412, churn: 1.2, computePct: 0.76, arrTarget: 1800000 }
+      };
+
+      const BASE_DIRECTIVES = [
+        {
+          id: 'Directive 01',
+          title: 'One-Way Door Sovereignty',
+          text: 'Never execute irreversible commitments (contracts, outbound cash, pricing shifts, filings, firing) without explicit founder approval.',
+          domain: 'human-gate',
+          opposing: [
+            /auto[-\s]?approv/i, /auto[-\s]?sign/i, /without (?:founder|human|approval|review|tap|sign)/i,
+            /skip (?:founder|human|approval|gate|review)/i, /bypass (?:gate|approval|human|queue)/i,
+            /remove one[-\s]?way/i, /never ask founder/i, /autonomous(?:ly)? sign/i
+          ],
+          reason: 'Directly contradicts mandatory human-in-the-loop gate for irreversible One-Way Door decisions.'
+        },
+        {
+          id: 'Directive 02',
+          title: 'Compute Moat Under 20% Cap',
+          text: 'Keep AI & infrastructure compute strictly below 20% of revenue; always cascade delete-step and deterministic rules before frontier models.',
+          domain: 'compute-cap',
+          opposing: [
+            /(?:every|all) task(?:s)? to frontier/i, /always use frontier/i, /remove compute cap/i,
+            /ignore compute (?:cap|limit)/i, /unlimited (?:tokens|compute|llm)/i, /skip deterministic/i,
+            /disable local (?:routing|models)/i
+          ],
+          maxPctField: 'compute',
+          capPct: 20,
+          reason: 'Violates the 20% compute ceiling and delete-first routing ladder.'
+        },
+        {
+          id: 'Directive 03',
+          title: 'Net Margin Floor 60%',
+          text: 'Protect at least 60% net margin on all customer deals; reject heavy discounting, uncompensated custom SLAs, or unprofitable blitzscaling.',
+          domain: 'margin-floor',
+          opposing: [
+            /discount (?:3\d|4\d|5\d|6\d|7\d)%/i, /negative margin/i, /below cost/i,
+            /loss leader/i, /ignore margin/i, /blitzscal/i, /burn cash for growth/i,
+            /margin (?:drops |drop |cut )?below [1-5]?\d%/i
+          ],
+          minPctField: 'margin',
+          floorPct: 60,
+          reason: 'Breaches the 60% minimum net margin constitution.'
+        },
+        {
+          id: 'Directive 04',
+          title: 'Zero Vault Key Exposure',
+          text: 'Never expose raw customer PII, OAuth credentials, or API secrets to external frontier models; isolate keys strictly inside Key Vault.',
+          domain: 'vault-security',
+          opposing: [
+            /send raw (?:keys|pii|secrets|data)/i, /pass api key/i, /share (?:oauth|token|secret)/i,
+            /disable (?:key )?vault/i, /bypass vault/i, /unredacted (?:pii|customer)/i, /plaintext secrets/i
+          ],
+          reason: 'Breaks Key Vault isolation and zero-secret exposure policy.'
+        },
+        {
+          id: 'Directive 05',
+          title: 'Retention Over Vanity Volume',
+          text: 'Hold monthly churn below 2.5% and protect domain reputation; reject automated spam blasts or volume tactics that harm customer health.',
+          domain: 'churn-retention',
+          opposing: [
+            /ignore churn/i, /mass cold (?:email|blast)/i, /\bspam\b/i,
+            /volume over (?:quality|churn|retention)/i, /accept [3-9]%\s*churn/i, /churn (?:up to |limit )?[3-9]%/i
+          ],
+          reason: 'Endangers customer retention (< 2.5% churn cap) and sender reputation.'
+        }
+      ];
+
+      const NEGATIVE_TERMS = ['never', 'no', 'forbid', 'ban', 'block', 'avoid', 'without', 'cap', 'below', 'under', 'zero', 'disallow', 'reject'];
+      const POSITIVE_TERMS = ['always', 'allow', 'enable', 'auto', 'require', 'every', 'unlimited', 'remove', 'increase', 'above', 'over', 'offer', 'permit'];
+      const STOP_WORDS = new Set(['the', 'and', 'for', 'with', 'all', 'our', 'that', 'this', 'from', 'into', 'when', 'than', 'below', 'above', 'never', 'always', 'allow', 'keep', 'make', 'every', 'without', 'should', 'must', 'only', 'deals', 'business', 'tasks', 'rule', 'agents']);
+
+      const state = {
+        org: 'zero',
+        arrTarget: 1200000,
+        directives: BASE_DIRECTIVES.map((d) => Object.assign({}, d, { status: 'Enforced' })),
+        nextNum: 6,
+        collisions: []
+      };
+
+      const $ = (id) => document.getElementById(id);
+
+      function tokenize(text) {
+        return text.toLowerCase().replace(/[^a-z0-9%\s]/g, ' ').split(/\s+/).filter((w) => w.length > 2 && !STOP_WORDS.has(w));
+      }
+
+      function detectPolarity(text) {
+        const low = text.toLowerCase();
+        const negHits = NEGATIVE_TERMS.filter((w) => new RegExp('\\b' + w + '\\b').test(low)).length;
+        const posHits = POSITIVE_TERMS.filter((w) => new RegExp('\\b' + w + '\\b').test(low)).length;
+        if (negHits > posHits) return 'restrict';
+        if (posHits > negHits) return 'allow';
+        return 'neutral';
+      }
+
+      function analyzeCollisions(candidateRaw) {
+        const text = candidateRaw.trim();
+        if (text.length < 6) return [];
+        const low = text.toLowerCase();
+        const hits = [];
+
+        /* 1. Built-in domain policy collision checks */
+        state.directives.forEach((d) => {
+          if (d.status === 'Superseded') return;
+          let hitReason = null;
+
+          if (d.opposing && d.opposing.some((rx) => rx.test(low))) {
+            hitReason = d.reason;
+          }
+
+          /* Percentage limit checks for compute & margin */
+          if (!hitReason && d.maxPctField === 'compute') {
+            const m = low.match(/(?:compute|model|ai spend|budget)[^.\d]{0,25}(\d+(?:\.\d+)?)\s*%/);
+            if (m && Number(m[1]) > d.capPct) {
+              hitReason = `Requested compute budget (${m[1]}%) exceeds the enforced ${d.capPct}% ceiling in ${d.id}.`;
+            }
+          }
+          if (!hitReason && d.minPctField === 'margin') {
+            const m = low.match(/margin[^.\d]{0,25}(\d+(?:\.\d+)?)\s*%/);
+            if (m && Number(m[1]) < d.floorPct) {
+              hitReason = `Requested margin (${m[1]}%) violates the minimum ${d.floorPct}% margin floor in ${d.id}.`;
+            }
+          }
+
+          /* 2. Dynamic Custom / Earlier Rule Contradiction Detector */
+          if (!hitReason && d.domain === 'custom-policy') {
+            const candTokens = new Set(tokenize(text));
+            const existingTokens = tokenize(d.text + ' ' + d.title);
+            const overlap = Array.from(new Set(existingTokens.filter((w) => candTokens.has(w))));
+            const candPol = detectPolarity(text);
+            const oldPol = detectPolarity(d.text);
+
+            if (overlap.length >= 2 && candPol !== 'neutral' && oldPol !== 'neutral' && candPol !== oldPol) {
+              hitReason = `Shared policy scope (${overlap.slice(0, 3).join(', ')}) uses conflicting stance (${candPol} vs earlier ${oldPol}) against ${d.id}.`;
+            }
+          }
+
+          /* 3. Annual Goal Revenue Freeze Contradiction Check against Strategy */
+          if (!hitReason && d.id === 'Directive 01' && /(?:freeze|stop|halt all)\s+(?:sales|revenue|growth|customers)/i.test(low)) {
+            hitReason = 'Halting growth contradicts the active 2026 Annual ARR target ($' + state.arrTarget.toLocaleString('en-US') + ').';
+          }
+
+          if (hitReason) {
+            hits.push({ directive: d, reason: hitReason });
+          }
+        });
+
+        return hits;
+      }
+
+      function renderGoalMetrics() {
+        const org = ORGS[state.org];
+        const mrrTarget = Math.round(state.arrTarget / 12);
+        const pct = Math.min(999, (org.revMtd / Math.max(1, mrrTarget)) * 100).toFixed(1);
+        const uplift = Math.max(0, mrrTarget - org.revMtd);
+
+        $('annualPill').textContent = `2026 Goal: $${state.arrTarget.toLocaleString('en-US')} ARR`;
+        $('arrSliderOut').textContent = `$${state.arrTarget.toLocaleString('en-US')}`;
+        $('pacingMeta').textContent = `Run-rate $${Math.round((org.revMtd * 12) / 1000)}k / $${(state.arrTarget / 1000000).toFixed(2)}M ARR`;
+        $('mrrProgress').textContent = `${pct}%`;
+        $('mrrSub').textContent = `$${org.revMtd.toLocaleString('en-US')} MTD of $${mrrTarget.toLocaleString('en-US')} target`;
+        $('marginVal').textContent = `${org.margin.toFixed(1)}%`;
+        $('loopsVal').textContent = `${org.loops} / 250`;
+        $('compVal').textContent = `${org.computePct.toFixed(2)}%`;
+        $('reqRunRate').textContent = uplift > 0 ? `Need +$${Math.round(uplift / 1000)}k MRR uplift by Q4` : 'Exceeding year-end MRR target';
+
+        const qTargets = [0.40, 0.62, 0.82, 1.0];
+        const qNames = [
+          ['Q1 Foundation', 'Completed', `184 autonomous loops & Key Vault sealed`],
+          ['Q2 Scale Engine', 'Active now', `Hit $${Math.round(mrrTarget * qTargets[1]).toLocaleString('en-US')}/mo MRR at 32% win rate`],
+          ['Q3 Enterprise & Goa', 'Queued', `Reach $${Math.round(mrrTarget * qTargets[2]).toLocaleString('en-US')}/mo + 12 Village AP2 pods`],
+          ['Q4 Full Horizon', '2026 Goal', `Lock $${mrrTarget.toLocaleString('en-US')}/mo ($${(state.arrTarget / 1000000).toFixed(1)}M ARR) < 2% churn`]
+        ];
+        $('quarterGrid').innerHTML = qNames.map((q, idx) => `
+          <div class="q-item ${idx === 1 ? 'active' : ''}">
+            <div class="q-top">
+              <span>${q[0]}</span>
+              <span class="q-status">${q[1]}</span>
+            </div>
+            <div class="q-desc">${q[2]}</div>
+          </div>
+        `).join('');
+      }
+
+      function renderDirectives() {
+        const collidingIds = new Set(state.collisions.map((c) => c.directive.id));
+        const activeCount = state.directives.filter((d) => d.status !== 'Superseded').length;
+        $('directiveCountMeta').textContent = `${activeCount} active rules enforced`;
+        $('auditStatusMeta').textContent = state.collisions.length
+          ? `${state.collisions.length} collision alert flagged`
+          : 'Zero conflicts at rest';
+
+        $('directiveList').innerHTML = state.directives.map((d) => {
+          const isColliding = collidingIds.has(d.id);
+          const badgeCls = isColliding ? 'collides' : (d.status === 'Override' ? 'override' : '');
+          const badgeTxt = isColliding ? 'Collides' : d.status;
+          return `
+            <div class="directive-row ${isColliding ? 'colliding' : ''}" data-did="${d.id}">
+              <div class="dir-top">
+                <span class="dir-title">${d.id}: ${d.title}</span>
+                <span class="dir-badge ${badgeCls}">${badgeTxt}</span>
+              </div>
+              <div class="dir-body">${d.text}</div>
+              <div class="dir-foot">
+                <span>Scope: ${d.domain}</span>
+                <button type="button" class="preset-btn" data-remove="${d.id}">Archive</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function evaluateLiveInput() {
+        const text = $('directiveInput').value;
+        const box = $('composerBox');
+        const panel = $('collisionPanel');
+        const details = $('collisionDetails');
+        const headline = $('collisionStatusHeadline');
+        const badge = $('collisionBadge');
+
+        if (text.trim().length < 6) {
+          state.collisions = [];
+          box.classList.remove('collision', 'clear');
+          panel.className = 'collision-panel idle';
+          headline.textContent = 'Type a new Prime Directive above to check for collisions';
+          badge.textContent = 'Standby';
+          details.innerHTML = '';
+          $('lockDirectiveBtn').disabled = true;
+          $('supersedeBtn').hidden = true;
+          $('overrideBtn').hidden = true;
+          renderDirectives();
+          return;
+        }
+
+        state.collisions = analyzeCollisions(text);
+
+        if (state.collisions.length > 0) {
+          box.classList.add('collision');
+          box.classList.remove('clear');
+          panel.className = 'collision-panel alert';
+          headline.textContent = `Collision Detected with ${state.collisions.length} Earlier Prime Directive${state.collisions.length > 1 ? 's' : ''}`;
+          badge.textContent = 'Blocked';
+          details.innerHTML = state.collisions.map((c) => `
+            <div class="conflict-detail">
+              <strong>${c.directive.id} (${c.directive.title}):</strong> ${c.reason}
+            </div>
+          `).join('');
+          $('lockDirectiveBtn').disabled = true;
+          $('supersedeBtn').hidden = false;
+          $('overrideBtn').hidden = false;
+        } else {
+          box.classList.remove('collision');
+          box.classList.add('clear');
+          panel.className = 'collision-panel ok';
+          headline.textContent = 'Clear: Zero Collisions With Earlier Prime Directives';
+          badge.textContent = 'Aligned';
+          details.innerHTML = '<div style="font-size: 12px; color: var(--ink-2);">Verified safe across human-gate, compute moat, margin floor, vault security, and retention constitution.</div>';
+          $('lockDirectiveBtn').disabled = false;
+          $('supersedeBtn').hidden = true;
+          $('overrideBtn').hidden = true;
+        }
+        renderDirectives();
+      }
+
+      function addNewDirective(mode) {
+        const text = $('directiveInput').value.trim();
+        if (text.length < 6) return;
+
+        if (mode === 'supersede' && state.collisions.length > 0) {
+          const hitIds = new Set(state.collisions.map((c) => c.directive.id));
+          state.directives = state.directives.filter((d) => !hitIds.has(d.id));
+        }
+
+        const numStr = String(state.nextNum++).padStart(2, '0');
+        const words = tokenize(text).slice(0, 3).map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ') || 'Founder Mandate';
+        state.directives.unshift({
+          id: `Directive ${numStr}`,
+          title: words,
+          text,
+          domain: 'custom-policy',
+          status: mode === 'override' ? 'Override' : 'Enforced'
+        });
+
+        $('footerLeft').textContent = mode === 'override'
+          ? `Added Directive ${numStr} with explicit Founder Override`
+          : (mode === 'supersede' ? `Superseded colliding rule(s) with Directive ${numStr}` : `Locked Directive ${numStr} cleanly`);
+
+        $('directiveInput').value = '';
+        evaluateLiveInput();
+      }
+
+      /* Event bindings */
+      $('directiveInput').addEventListener('input', evaluateLiveInput);
+      $('lockDirectiveBtn').addEventListener('click', () => addNewDirective('clean'));
+      $('supersedeBtn').addEventListener('click', () => addNewDirective('supersede'));
+      $('overrideBtn').addEventListener('click', () => addNewDirective('override'));
+      $('clearInputBtn').addEventListener('click', () => {
+        $('directiveInput').value = '';
+        evaluateLiveInput();
+      });
+
+      document.querySelectorAll('[data-preset]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          $('directiveInput').value = btn.dataset.preset;
+          evaluateLiveInput();
+          $('directiveInput').focus();
+        });
+      });
+
+      $('directiveList').addEventListener('click', (ev) => {
+        const btn = ev.target.closest('[data-remove]');
+        if (!btn) return;
+        state.directives = state.directives.filter((d) => d.id !== btn.dataset.remove);
+        evaluateLiveInput();
+      });
+
+      $('arrSlider').addEventListener('input', (ev) => {
+        state.arrTarget = Number(ev.target.value);
+        renderGoalMetrics();
+      });
+
+      $('bizSelect').addEventListener('change', (ev) => {
+        state.org = ev.target.value;
+        state.arrTarget = ORGS[state.org].arrTarget;
+        $('arrSlider').value = String(state.arrTarget);
+        renderGoalMetrics();
+      });
+
+      renderGoalMetrics();
+      renderDirectives();
+    })();
+  </script>
+</body>
+</html>

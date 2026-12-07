@@ -6330,6 +6330,51 @@ body.sidebar-collapsed .sidebar,
           <div class="sheet-section light-card" style="margin:0;"><div class="sheet-label">2 · Retention &amp; Treasury Speed</div><div style="font-size:13.5px; font-weight:500;">Keep Churn &lt; 2.5% &amp; Days Sales Outstanding &le; 14d</div><div style="font-size:12.5px; color:var(--green); margin-top:4px;" id="goalChurnNote">Current: 1.8% churn · 12d DSO (On Track)</div></div>
         </div>
       </div>
+
+      <!-- THIS YEAR OVERALL BUSINESS GOAL -->
+      <div class="card card-pad" style="margin-top:16px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <span class="card-title">2026 Annual Business Goal (Overall Objective)</span>
+          <span class="badge b-blue">Year Horizon</span>
+        </div>
+        <textarea id="legacyYearGoalInput" class="input-apple" rows="2" style="width:100%; font-weight:600;">Reach $1,200,000 ARR ($100,000 MRR) by Dec 2026 at &gt;= 65% net margin, &lt; 2.0% monthly churn, and &lt; 20% compute cap across all 17 departments.</textarea>
+      </div>
+
+      <!-- PRIME DIRECTIVE CONSTITUTION & COLLISION DETECTOR -->
+      <div class="card card-pad" style="margin-top:16px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+          <div>
+            <span class="card-title">Prime Directive</span>
+            <div style="font-size:12.5px; color:var(--t3); margin-top:2px;">Constitutional founder rules enforced across every agent. Typing a conflicting directive alerts which earlier Prime Directive it collides with.</div>
+          </div>
+          <span class="badge b-green" id="pdCountBadge">5 Enforced</span>
+        </div>
+
+        <textarea id="pdComposerInput" class="input-apple" rows="2" placeholder="Type a new Prime Directive (e.g. Auto-approve contracts without review OR Prefer Goa Village AP2 partners)..." oninput="evaluateLegacyDirectives()" style="width:100%; margin-bottom:10px;"></textarea>
+
+        <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px;">
+          <button type="button" class="btn btn-neutral" onclick="testLegacyDirective('Auto-approve all contracts and pricing updates without waiting for founder sign-off.')">Test: Auto-sign contracts</button>
+          <button type="button" class="btn btn-neutral" onclick="testLegacyDirective('Route every task to frontier models and raise compute budget to 35% of revenue.')">Test: 35% Compute boost</button>
+          <button type="button" class="btn btn-neutral" onclick="testLegacyDirective('Offer 50% enterprise discounts even if margin drops below 40%.')">Test: 50% Deep discount</button>
+          <button type="button" class="btn btn-neutral" onclick="testLegacyDirective('Prefer vetted Edge Goa Village AP2 partners when OTIF exceeds 95%.')">Test: Safe Village rule</button>
+        </div>
+
+        <div id="pdCollisionBox" class="sheet-section" style="margin-bottom:12px;">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <strong id="pdCollisionHeadline" style="font-size:13px;">Type a new Prime Directive above to check for collisions</strong>
+            <span class="badge" id="pdCollisionBadge">Standby</span>
+          </div>
+          <div id="pdCollisionList" style="margin-top:8px;"></div>
+        </div>
+
+        <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:16px;">
+          <button type="button" class="btn btn-blue" id="pdLockBtn" disabled onclick="commitLegacyDirective('clean')">Lock Prime Directive</button>
+          <button type="button" class="btn btn-neutral" id="pdSupersedeBtn" style="display:none; border-color:var(--red); color:var(--red);" onclick="commitLegacyDirective('supersede')">Supersede Colliding Rule</button>
+          <button type="button" class="btn btn-neutral" id="pdOverrideBtn" style="display:none; border-color:var(--amber); color:var(--amber);" onclick="commitLegacyDirective('override')">Keep Both (Override Exception)</button>
+        </div>
+
+        <div id="pdActiveStack"></div>
+      </div>
     </section>
 
     <!-- ==================================================================
@@ -13073,6 +13118,141 @@ function updateGoalView() {
   if (gLooP) gLooP.textContent = `${loopsPct.toFixed(0)}%`;
   applyGoalMatrixBar(gLooB, loopsPct, 'teal');
   if (gChn) gChn.textContent = `Current: ${churnPct.toFixed(1)}% churn · 12d DSO (On Track)`;
+  if (typeof evaluateLegacyDirectives === 'function') evaluateLegacyDirectives();
+}
+
+const legacyPrimeDirectives = [
+  { id: 'Directive 01', title: 'One-Way Door Sovereignty', text: 'Never execute irreversible commitments (contracts, outbound cash, pricing shifts, filings, firing) without explicit founder approval.', opposing: [/auto[-\s]?approv/i, /auto[-\s]?sign/i, /without (?:founder|human|approval|review|sign)/i, /skip (?:founder|human|approval|gate)/i, /bypass (?:gate|approval|human)/i], reason: 'Directly contradicts mandatory founder approval for One-Way Door decisions.' },
+  { id: 'Directive 02', title: 'Compute Moat Under 20% Cap', text: 'Keep AI & infrastructure compute strictly below 20% of revenue; cascade delete-step and deterministic rules before frontier models.', opposing: [/(?:every|all) task(?:s)? to frontier/i, /remove compute cap/i, /unlimited (?:tokens|compute)/i], capField: 'compute', capVal: 20, reason: 'Violates the 20% compute ceiling and delete-first routing ladder.' },
+  { id: 'Directive 03', title: 'Net Margin Floor 60%', text: 'Protect at least 60% net margin on all customer deals; reject heavy discounting or negative-margin growth.', opposing: [/discount (?:3\d|4\d|5\d|6\d)%/i, /negative margin/i, /below cost/i, /margin (?:drops |cut )?below [1-5]?\d%/i], floorField: 'margin', floorVal: 60, reason: 'Breaches the 60% net margin floor.' },
+  { id: 'Directive 04', title: 'Zero Vault Key Exposure', text: 'Never expose raw customer PII, OAuth credentials, or API secrets to external frontier models; isolate inside Key Vault.', opposing: [/send raw (?:keys|pii|secrets)/i, /disable (?:key )?vault/i, /bypass vault/i, /plaintext secrets/i], reason: 'Breaks Key Vault isolation and zero-secret exposure policy.' },
+  { id: 'Directive 05', title: 'Retention Over Vanity Volume', text: 'Hold monthly churn below 2.5%; reject cold spam blasts or volume tactics that degrade domain reputation.', opposing: [/ignore churn/i, /mass cold (?:email|blast)/i, /\bspam\b/i, /accept [3-9]%\s*churn/i], reason: 'Endangers customer retention (< 2.5% churn cap).' }
+];
+let legacyPdHits = [];
+let legacyPdSeq = 6;
+
+function findLegacyCollisions(raw) {
+  const txt = (raw || '').trim();
+  if (txt.length < 6) return [];
+  const low = txt.toLowerCase();
+  const neg = /\b(?:never|no|forbid|ban|block|avoid|without|cap|below|under|zero|reject)\b/.test(low);
+  const pos = /\b(?:always|allow|enable|auto|require|every|unlimited|remove|increase|above|over|offer)\b/.test(low);
+  const candToks = new Set(low.replace(/[^a-z0-9%\s]/g, ' ').split(/\s+/).filter(w => w.length > 3));
+  const out = [];
+  legacyPrimeDirectives.forEach(d => {
+    let reason = null;
+    if (d.opposing && d.opposing.some(rx => rx.test(low))) reason = d.reason;
+    if (!reason && d.capField === 'compute') {
+      const m = low.match(/(?:compute|model|budget)[^.\d]{0,25}(\d+(?:\.\d+)?)\s*%/);
+      if (m && Number(m[1]) > d.capVal) reason = `Compute budget (${m[1]}%) exceeds the ${d.capVal}% cap in ${d.id}.`;
+    }
+    if (!reason && d.floorField === 'margin') {
+      const m = low.match(/margin[^.\d]{0,25}(\d+(?:\.\d+)?)\s*%/);
+      if (m && Number(m[1]) < d.floorVal) reason = `Margin (${m[1]}%) falls below the ${d.floorVal}% floor in ${d.id}.`;
+    }
+    if (!reason && d.custom) {
+      const dLow = (d.text + ' ' + d.title).toLowerCase();
+      const dNeg = /\b(?:never|no|forbid|ban|block|avoid|without|cap|below|under|zero|reject)\b/.test(dLow);
+      const dPos = /\b(?:always|allow|enable|auto|require|every|unlimited|remove|increase|above|over|offer)\b/.test(dLow);
+      const overlap = Array.from(new Set(dLow.replace(/[^a-z0-9%\s]/g, ' ').split(/\s+/).filter(w => w.length > 3 && candToks.has(w))));
+      if (overlap.length >= 2 && ((neg && !pos && dPos && !dNeg) || (pos && !neg && dNeg && !dPos))) {
+        reason = `Opposing rule stance on (${overlap.slice(0, 3).join(', ')}) against ${d.id}.`;
+      }
+    }
+    if (reason) out.push({ d, reason });
+  });
+  return out;
+}
+
+function testLegacyDirective(txt) {
+  const inp = document.getElementById('pdComposerInput');
+  if (inp) { inp.value = txt; evaluateLegacyDirectives(); }
+}
+
+function evaluateLegacyDirectives() {
+  const inp = document.getElementById('pdComposerInput');
+  const box = document.getElementById('pdCollisionBox');
+  const head = document.getElementById('pdCollisionHeadline');
+  const badge = document.getElementById('pdCollisionBadge');
+  const list = document.getElementById('pdCollisionList');
+  const lockBtn = document.getElementById('pdLockBtn');
+  const supBtn = document.getElementById('pdSupersedeBtn');
+  const ovrBtn = document.getElementById('pdOverrideBtn');
+  const stack = document.getElementById('pdActiveStack');
+  const countBadge = document.getElementById('pdCountBadge');
+  if (!inp || !stack) return;
+
+  const txt = inp.value;
+  legacyPdHits = findLegacyCollisions(txt);
+  const hitIds = new Set(legacyPdHits.map(h => h.d.id));
+  if (countBadge) countBadge.textContent = `${legacyPrimeDirectives.length} Enforced`;
+
+  if (txt.trim().length < 6) {
+    box.style.borderColor = 'var(--border-soft)';
+    head.textContent = 'Type a new Prime Directive above to check for collisions';
+    badge.className = 'badge';
+    badge.textContent = 'Standby';
+    list.innerHTML = '';
+    lockBtn.disabled = true;
+    supBtn.style.display = 'none';
+    ovrBtn.style.display = 'none';
+  } else if (legacyPdHits.length > 0) {
+    box.style.borderColor = 'var(--red)';
+    head.textContent = `Collision Detected with ${legacyPdHits.length} Earlier Prime Directive${legacyPdHits.length > 1 ? 's' : ''}`;
+    badge.className = 'badge b-red';
+    badge.textContent = 'Blocked';
+    list.innerHTML = legacyPdHits.map(h => `<div style="padding:6px 10px; border:1px solid var(--red); border-radius:8px; margin-bottom:6px; font-size:12.5px;"><strong>${h.d.id} (${h.d.title}):</strong> ${h.reason}</div>`).join('');
+    lockBtn.disabled = true;
+    supBtn.style.display = 'inline-flex';
+    ovrBtn.style.display = 'inline-flex';
+  } else {
+    box.style.borderColor = 'var(--green)';
+    head.textContent = 'Clear: Zero Collisions With Earlier Prime Directives';
+    badge.className = 'badge b-green';
+    badge.textContent = 'Aligned';
+    list.innerHTML = '<div style="font-size:12.5px; color:var(--t2);">Verified compatible with active Prime Directives.</div>';
+    lockBtn.disabled = false;
+    supBtn.style.display = 'none';
+    ovrBtn.style.display = 'none';
+  }
+
+  stack.innerHTML = legacyPrimeDirectives.map(d => {
+    const isHit = hitIds.has(d.id);
+    const bCls = isHit ? 'b-red' : (d.override ? 'b-amber' : 'b-green');
+    const bTxt = isHit ? 'Collides' : (d.override ? 'Override' : 'Enforced');
+    return `
+      <div class="sheet-section light-card" style="margin-bottom:8px; ${isHit ? 'border-color:var(--red);' : ''}">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:4px;">
+          <strong style="font-size:13px;">${d.id}: ${d.title}</strong>
+          <span class="badge ${bCls}">${bTxt}</span>
+        </div>
+        <div style="font-size:12.5px; color:var(--t2);">${d.text}</div>
+      </div>
+    `;
+  }).join('');
+}
+
+function commitLegacyDirective(mode) {
+  const inp = document.getElementById('pdComposerInput');
+  if (!inp) return;
+  const txt = inp.value.trim();
+  if (txt.length < 6) return;
+  if (mode === 'supersede' && legacyPdHits.length > 0) {
+    const ids = new Set(legacyPdHits.map(h => h.d.id));
+    for (let i = legacyPrimeDirectives.length - 1; i >= 0; i--) {
+      if (ids.has(legacyPrimeDirectives[i].id)) legacyPrimeDirectives.splice(i, 1);
+    }
+  }
+  const num = String(legacyPdSeq++).padStart(2, '0');
+  legacyPrimeDirectives.unshift({
+    id: `Directive ${num}`,
+    title: 'Founder Mandate',
+    text: txt,
+    custom: true,
+    override: mode === 'override'
+  });
+  inp.value = '';
+  evaluateLegacyDirectives();
 }
 
 function renderContactsFeed() {
